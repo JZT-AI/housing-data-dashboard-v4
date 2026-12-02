@@ -11,6 +11,7 @@
     <script src="assets/chart.js"></script>
     <script src="assets/exceljs.js"></script>
     <style>
+        .location-filter-input::-webkit-search-cancel-button { display: none; }
         :root {
             --brand-primary: #4f46e5;
             --brand-hover: #4338ca;
@@ -1581,10 +1582,10 @@
                             </div>
                         </div>
                         <form @submit.prevent="applyAccessRegionSearch" class="flex flex-wrap items-end gap-3 border-b border-slate-100 px-5 py-4">
-                            <label class="text-xs text-slate-500">行政区<input v-model="accessRegionKeywordDraft" @input="accessBlockKeywordDraft=''" list="access-districts" aria-label="来源明细行政区" placeholder="搜索行政区" class="mt-2 block h-9 w-44 rounded-md border border-slate-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-200"></label>
+                            <label class="text-xs text-slate-500">行政区<span class="relative block"><input type="search" @focus="$event.target.select()" v-model="accessRegionKeywordDraft" @input="onLocationDistrictInput('access')" list="access-districts" aria-label="来源明细行政区" placeholder="搜索行政区" class="location-filter-input mt-2 block h-9 w-44 rounded-md border border-slate-300 pl-3 pr-8 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-200"><button v-if="accessRegionKeywordDraft" type="button" @click="accessRegionKeywordDraft='';onLocationDistrictInput('access')" aria-label="清空来源明细行政区" class="absolute right-2 top-1/2 -translate-y-1/2 rounded px-1 text-slate-400 hover:text-slate-700">×</button></span></label>
                             <datalist id="access-districts"><option v-for="row in accessRegionVisibleData" :key="row.region" :value="row.region"></option></datalist>
-                            <label class="text-xs text-slate-500">板块<input v-model="accessBlockKeywordDraft" list="access-blocks" aria-label="来源明细板块" placeholder="搜索板块" class="mt-2 block h-9 w-52 rounded-md border border-slate-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-200"></label>
-                            <datalist id="access-blocks"><template v-for="row in accessRegionVisibleData" :key="row.region"><option v-for="block in row.blocks" :key="row.region+block.block" :value="block.block" :label="row.region+' / '+block.block"></option></template></datalist>
+                            <label class="text-xs text-slate-500">板块<span class="relative block"><input type="search" @focus="$event.target.select()" v-model="accessBlockKeywordDraft" @input="onLocationBlockInput('access')" @change="onLocationBlockInput('access')" list="access-blocks" aria-label="来源明细板块" placeholder="搜索板块" class="location-filter-input mt-2 block h-9 w-52 rounded-md border border-slate-300 pl-3 pr-8 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-200"><button v-if="accessBlockKeywordDraft" type="button" @click="accessBlockKeywordDraft='';" aria-label="清空来源明细板块" class="absolute right-2 top-1/2 -translate-y-1/2 rounded px-1 text-slate-400 hover:text-slate-700">×</button></span></label>
+                            <datalist id="access-blocks"><option v-for="loc in accessRegionBlockOptions" :key="loc.district+loc.block" :value="loc.district+' / '+loc.block"></option></datalist>
                             <button type="submit" class="h-9 rounded-md bg-indigo-600 px-4 text-sm font-medium text-white hover:bg-indigo-700">查询</button>
                             <button type="button" @click="resetAccessRegionSearch" class="h-9 rounded-md border border-slate-300 px-4 text-sm text-slate-600 hover:bg-slate-50">重置</button>
                             <span class="pb-2 text-xs text-slate-500">当前范围：{{ accessRegionSearchLabel }}</span>
@@ -1683,9 +1684,9 @@
                 <panel title="字段填充率">
                     <template #action><span class="text-xs text-slate-500 whitespace-nowrap">{{ currentCity }} · 业务对象数据 · T+1 · 数据日期 2026-11-23</span></template>
                     <form @submit.prevent="applyFieldPerfLocation" class="flex flex-wrap items-end gap-3 border-b border-slate-100 px-5 py-4">
-                        <label class="text-xs text-slate-500">行政区<input v-model="fieldPerfDistrictDraft" :disabled="!fieldPerfLocationEnabled" :aria-describedby="fieldPerfLocationHint ? 'field-location-hint' : null" @input="fieldPerfBlockDraft='';fieldPerfLocationError=''" list="coverage-districts" aria-label="填充率行政区" :placeholder="fieldPerfSource==='全部来源' ? '先选择来源' : '搜索行政区'" class="mt-2 block h-9 w-44 rounded-md border border-slate-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-200 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"></label>
+                        <label class="text-xs text-slate-500">行政区<span class="relative block"><input type="search" @focus="$event.target.select()" v-model="fieldPerfDistrictDraft" :disabled="!fieldPerfLocationEnabled" :aria-describedby="fieldPerfLocationHint ? 'field-location-hint' : null" @input="onLocationDistrictInput('field')" list="coverage-districts" aria-label="填充率行政区" :placeholder="fieldPerfSource==='全部来源' ? '先选择来源' : '搜索行政区'" class="location-filter-input mt-2 block h-9 w-44 rounded-md border border-slate-300 pl-3 pr-8 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-200 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"><button v-if="fieldPerfDistrictDraft" type="button" :disabled="!fieldPerfLocationEnabled" @click="fieldPerfDistrictDraft='';onLocationDistrictInput('field')" aria-label="清空填充率行政区" class="absolute right-2 top-1/2 -translate-y-1/2 rounded px-1 text-slate-400 hover:text-slate-700">×</button></span></label>
                         <datalist id="coverage-districts"><option v-for="loc in fieldPerfLocations" :key="loc.district" :value="loc.district"></option></datalist>
-                        <label class="text-xs text-slate-500">板块<input v-model="fieldPerfBlockDraft" :disabled="!fieldPerfBlockEnabled" :aria-describedby="fieldPerfLocationHint ? 'field-location-hint' : null" @input="fieldPerfLocationError=''" list="coverage-blocks" aria-label="填充率板块" :placeholder="fieldPerfSource==='全部来源' ? '先选择来源' : '搜索板块'" class="mt-2 block h-9 w-52 rounded-md border border-slate-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-200 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"></label>
+                        <label class="text-xs text-slate-500">板块<span class="relative block"><input type="search" @focus="$event.target.select()" v-model="fieldPerfBlockDraft" @input="onLocationBlockInput('field')" @change="onLocationBlockInput('field')" :disabled="!fieldPerfBlockEnabled" :aria-describedby="fieldPerfLocationHint ? 'field-location-hint' : null" list="coverage-blocks" aria-label="填充率板块" :placeholder="fieldPerfSource==='全部来源' ? '先选择来源' : '搜索板块'" class="location-filter-input mt-2 block h-9 w-52 rounded-md border border-slate-300 pl-3 pr-8 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-200 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"><button v-if="fieldPerfBlockDraft" type="button" :disabled="!fieldPerfLocationEnabled" @click="fieldPerfBlockDraft='';fieldPerfLocationError=''" aria-label="清空填充率板块" class="absolute right-2 top-1/2 -translate-y-1/2 rounded px-1 text-slate-400 hover:text-slate-700">×</button></span></label>
                         <datalist id="coverage-blocks"><option v-for="loc in fieldPerfBlockOptions" :key="loc.district+loc.block" :value="loc.district+' / '+loc.block"></option></datalist>
                         <button type="submit" :disabled="!fieldPerfLocationEnabled" class="h-9 rounded-md bg-indigo-600 px-4 text-sm font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400">查询</button>
                         <button type="button" :disabled="!fieldPerfLocationEnabled" @click="clearFieldPerfLocation" class="h-9 rounded-md border border-slate-300 px-4 text-sm text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400">重置</button>
@@ -4393,6 +4394,10 @@ window.housingDataVm = createApp({
                 .filter(row=>!this.isZeroAccessQuantity(row.validHouses))
                 .map(row=>({...row,blocks:(row.blocks||[]).filter(block=>!this.isZeroAccessQuantity(block.validHouses)).sort((a,b)=>Number(b.validHouses||0)-Number(a.validHouses||0))}))
         },
+        accessRegionBlockOptions(){
+            const district=this.accessRegionKeywordDraft.trim();
+            return this.accessRegionVisibleData.filter(row=>!district||row.region.includes(district)).flatMap(row=>row.blocks.map(block=>({district:row.region,block:block.block})))
+        },
         accessRegionTotal(){
             const rows=this.accessRegionData[this.accessRegionSource]||[];
             return Object.fromEntries(['validHouses','newHouses','updatedHouses'].map(key=>[key,rows.some(row=>!this.isKnownAccessQuantity(row[key]))?null:rows.reduce((n,row)=>n+Number(row[key]),0)]))
@@ -6140,11 +6145,29 @@ window.housingDataVm = createApp({
             const house=this.housingState.houses.find(h=>h.id===item.id);
             return Boolean(house&&Object.entries(this.housingState.relations).some(([key,r])=>key.endsWith('|'+house.key)&&r.active))
         },
+        onLocationDistrictInput(mode){
+            if(mode==='access')this.accessBlockKeywordDraft='';
+            else {this.fieldPerfBlockDraft='';this.fieldPerfLocationError=''}
+        },
+        onLocationBlockInput(mode){
+            const field=mode==='field';
+            const d=field?'fieldPerfDistrictDraft':'accessRegionKeywordDraft',b=field?'fieldPerfBlockDraft':'accessBlockKeywordDraft';
+            if(field)this.fieldPerfLocationError='';
+            const value=this[b].trim();if(!value)return;
+            const all=field?this.fieldPerfLocations.flatMap(row=>row.blocks.map(block=>({district:row.district,block}))):this.accessRegionVisibleData.flatMap(row=>row.blocks.map(block=>({district:row.region,block:block.block})));
+            let matches=all.filter(row=>row.district+' / '+row.block===value);
+            if(!matches.length){
+                const exact=all.filter(row=>row.block===value),scoped=exact.filter(row=>row.district===this[d].trim());
+                matches=scoped.length?scoped:exact;
+            }
+            if(matches.length===1){this[d]=matches[0].district;this[b]=matches[0].district+' / '+matches[0].block}
+        },
         clearFieldPerfLocation(){
             this.fieldPerfDistrictDraft='';this.fieldPerfBlockDraft='';this.fieldPerfDistrict='';this.fieldPerfBlock='';this.fieldPerfLocationError=''
         },
         applyFieldPerfLocation(){
             if(!this.fieldPerfLocationEnabled)return;
+            this.onLocationBlockInput('field');
             const districtText=this.fieldPerfDistrictDraft.trim(),blockText=this.fieldPerfBlockDraft.trim();
             let locations=this.fieldPerfLocations;
             if(districtText){
@@ -6252,7 +6275,8 @@ window.housingDataVm = createApp({
             if(!this.fieldPerfSourceOptions.includes(this.fieldPerfSource))this.fieldPerfSource='全部来源';
         },
         applyAccessRegionSearch(){
-            this.accessRegionKeyword=this.accessRegionKeywordDraft.trim();this.accessBlockKeyword=this.accessBlockKeywordDraft.trim();
+            this.onLocationBlockInput('access');
+            this.accessRegionKeyword=this.accessRegionKeywordDraft.trim();const path=this.accessBlockKeywordDraft.trim();this.accessBlockKeyword=path.startsWith(this.accessRegionKeyword+' / ')?path.slice(this.accessRegionKeyword.length+3):path;
             this.accessExpandedRegions={};this.resetAccessTrend();this.$nextTick(()=>this.renderAccessOverviewChart())
         },
         resetAccessRegionSearch(){

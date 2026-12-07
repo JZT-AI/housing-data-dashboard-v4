@@ -1187,13 +1187,11 @@
                                 </div>
                             </div>
                         </div>
-                        <div v-if="!communityLayoutGroups.length" class="px-5 py-16 text-center text-sm text-slate-500">当前主小区暂无可用的贝壳户型资料与居室分析。</div>
-                        <div v-else-if="!filteredCommunityLayoutGroups.length" class="px-5 py-16 text-center text-sm text-slate-500">当前筛选条件下暂无户型资料与居室分析</div>
+                        <div v-if="!communityLayoutGroups.length" class="px-5 py-16 text-center text-sm text-slate-500">当前主小区暂无可用的贝壳户型资料。</div>
+                        <div v-else-if="!filteredCommunityLayoutGroups.length" class="px-5 py-16 text-center text-sm text-slate-500">当前筛选条件下暂无户型资料</div>
                         <div v-else class="space-y-8 p-5">
                             <section v-for="group in filteredCommunityLayoutGroups" :key="activeItem.id+'|'+group.rooms" data-room-group :data-rooms="group.rooms" class="space-y-4">
                                 <h3 class="text-base font-semibold text-slate-900">{{group.rooms}}室 <span class="ml-2 text-sm font-normal text-slate-500">{{group.layouts.length}}个户型</span></h3>
-                                <layout-index-results :key="activeItem.id+'|'+group.rooms" :entries="group.entries" :selection-key="communityLayoutIndexSelections[activeItem.id+'|'+group.rooms]" @select="communityLayoutIndexSelections[activeItem.id+'|'+group.rooms]=$event"></layout-index-results>
-                                <div class="flex justify-end"><button @click="openLayoutIndexStrategy" class="text-sm text-blue-600">查看生产方案</button></div>
                                 <div v-if="!group.layouts.length" class="rounded-lg border border-dashed border-slate-200 p-8 text-center text-sm text-slate-500">暂无该居室的户型图</div>
                                 <div v-else class="grid grid-cols-1 gap-4 xl:grid-cols-2">
                             <article v-for="layout in group.layouts" :key="layout.id" class="overflow-hidden rounded-xl border border-slate-200 bg-white transition-shadow hover:shadow-md">
@@ -2004,7 +2002,7 @@
             </section>
 
             <section v-if="currentMenu==='qualityDetail'" class="space-y-4">
-                <button v-if="communityMarketReturn" @click="returnToCommunityMarket" class="mr-4 text-sm text-blue-600 hover:text-blue-900">返回主小区详情</button><button v-if="layoutIndexReturn" @click="returnToLayoutIndex" class="mr-4 text-sm text-blue-600 hover:text-blue-900">返回户型管理</button><button @click="goMenu('quality')" class="text-sm text-blue-600 hover:text-blue-900">返回生产方案</button>
+                <button v-if="communityMarketReturn" @click="returnToCommunityMarket" class="mr-4 text-sm text-blue-600 hover:text-blue-900">返回主小区详情</button><button @click="goMenu('quality')" class="text-sm text-blue-600 hover:text-blue-900">返回生产方案</button>
                 <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm"><div class="flex flex-wrap items-start justify-between gap-4"><div><div class="flex items-center gap-2"><h2 class="text-xl font-semibold text-slate-900">{{activeQualityStrategy.name}}</h2><status-badge :text="activeQualityStrategy.status"></status-badge></div><div class="mt-2 text-sm text-slate-500">{{activeQualityStrategy.assetCategory}} · {{activeQualityStrategy.targetObject}} · {{activeQualityStrategy.sources}}</div></div><div class="text-right text-sm text-slate-500"><div>当前版本 {{activeQualityStrategy.version}}</div><div class="mt-1">最近更新时间 {{activeQualityStrategy.updatedAt || '2026-07-10 09:30'}}</div></div></div></div>
                 <div v-if="['DATA-COMMUNITY-MARKET-XA','DATA-COMMUNITY-REPRICE-6M'].includes(activeQualityStrategy.id)" class="flex flex-wrap gap-5 text-sm"><a :href="activeQualityStrategy.url" target="_blank" rel="noopener noreferrer" class="text-blue-600">查看在线方案</a><a href="https://ax047hrq4li.feishu.cn/sheets/SoLOs4nLbhqCITtZp6NcNvi6nxb?sheet=yfn6nx" target="_blank" rel="noopener noreferrer" class="text-blue-600">查看MRD对应计算说明</a></div>
                 <div class="rounded-xl border border-slate-200 bg-white shadow-sm"><div class="flex border-b border-slate-200 px-5"><button @click="activeStrategyDetailTab='rule'" :class="activeStrategyDetailTab==='rule'?'border-blue-600 text-blue-600':'border-transparent text-slate-600 hover:text-slate-900'" class="border-b-2 px-1 py-4 text-sm font-medium">生产规则</button><button v-if="activeQualityStrategy.needsLearning" @click="activeStrategyDetailTab='suggestions'" :class="activeStrategyDetailTab==='suggestions'?'border-blue-600 text-blue-600':'border-transparent text-slate-600 hover:text-slate-900'" class="ml-7 flex items-center gap-2 border-b-2 px-1 py-4 text-sm font-medium">优化建议<span v-if="pendingSuggestionCount(activeQualityStrategy.id)" class="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-700">{{pendingSuggestionCount(activeQualityStrategy.id)}}</span></button></div><div v-if="activeStrategyDetailTab==='rule'" class="production-rule-document">
@@ -2386,7 +2384,6 @@
                                 </div>
                             </div>
                         </div>
-                        <template v-if="accessSelectedItem.recordType==='community' && accessSelectedItem.sourceName==='贝壳小区'"><layout-index-analysis v-for="(analysis,index) in (accessSelectedItem.indexAnalyses?.length ? accessSelectedItem.indexAnalyses : [null])" :key="index" :analysis="analysis"></layout-index-analysis></template>
                         <section v-if="accessSelectedItem.recordType==='project' && accessSelectedItem.sourceName==='365楼盘'" class="rounded-lg border border-slate-200 bg-white overflow-hidden">
                             <div class="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3">
                                 <svg class="h-4 w-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9h.01M9 13h.01M9 17h.01"></path></svg>
@@ -3224,7 +3221,6 @@ const makeCommunityLayoutImage = (variant, title) => {
 };
 
 // 截图内容仅作交互示例；示例来源小区不代表截图实际所属小区。
-const LAYOUT_INDEX_EXAMPLE = {"title": "1居户型·居住指数分析", "scope": "roomGroup", "scopeLabel": "1居户型", "rooms": 1, "metrics": [{"name": "得房率", "value": 77}, {"name": "采光通风", "value": 70}, {"name": "布局规整", "value": 88}, {"name": "分间功能", "value": 79}], "advantages": "宽敞大卧室、动静分明、居住私密佳", "disadvantages": "有暗卫、无独立玄关、单侧通风"};
 
 const COMMUNITY_LAYOUTS = {
     'MC-BK-4120022661307956':[
@@ -3237,12 +3233,6 @@ const COMMUNITY_LAYOUTS = {
 };
 
 // 仅为交互原型补充展示数据；复用共用演示服务已有主小区身份，不代表线上来源实测值。
-const makeDemoLayoutAnalysis = (rooms, scores=[82,86,88,84]) => ({
-    title:`${rooms}居户型·居住指数分析`,scope:'roomGroup',scopeLabel:`${rooms}居户型`,rooms,
-    metrics:['得房率','采光通风','布局规整','分间功能'].map((name,index)=>({name,value:scores[index]})),
-    advantages:rooms>=3?'动静分区、客厅宽敞、卧室布局规整':'空间利用充分、功能分区清晰',
-    disadvantages:rooms>=3?'部分过道占用空间':'玄关收纳空间有限'
-});
 const LAYOUT_DEMO_COMMUNITIES = [
     ...window.HousingDemo.get().masterCommunities.filter(item=>['御锦城','金地湖城大境','中海曲江大城'].includes(item.name)).map(item=>({...item,sourceCommunityId:window.HousingDemo.communityIds('贝壳',item.name).sourceCommunityId})),
     {id:'MC-NJ-10294',name:'溪语悦庭',city:'南京市',district:'建邺区',block:'河西中',sourceCommunityId:'BK-NJ-88201'}
@@ -3257,47 +3247,39 @@ LAYOUT_DEMO_COMMUNITIES.forEach((community,index)=>{
         const sourceLayoutId=`BK-DEMO-${index}-${room}`;
         return {id:`MCL-DEMO-${index}-${room}`,name:`${room}室2厅${room>=3?2:1}卫 · ${area}㎡`,rooms:room,roomLabel:`${room}室2厅${room>=3?2:1}卫`,areaValue:area,area:`${area}㎡`,orientation:'南北',image:makeCommunityLayoutImage(room===2?'compact':room===3?'wide':'family',`${room}室2厅 · ${area}㎡（示意图）`),sourceCommunityName:community.name,sourceCommunityId:community.sourceCommunityId,sourceLayoutId,matchBasis:'来源户型标识一致',imageFingerprint:`演示户型指纹 ${index}-${room}`,onSaleCount:1,areaRange:`${area}㎡`,sourceTotalPriceRange:`${price-5}–${price+10}`,platformTotalPriceRange:String(price),sourceUpdatedAt:'2026-12-01 09:30',calculatedAt:'2026-12-01 09:35',listings:[{sourceHouseId:`BK-DEMO-H-${index}-${room}`,area:`${area}㎡`,totalPrice:String(price),status:'上架',updatedAt:'2026-12-01 09:30'}]};
     });
-    LAYOUT_DEMO_SOURCES.push({id:community.sourceCommunityId,recordType:'community',sourceName:'贝壳小区',communityName:community.name,city:community.city,district:community.district,block:community.block,firstTime:'2026-10-22 09:20',lastTime:'2026-12-01 09:30',masterCommunityId:community.id,masterCommunityName:community.name,indexAnalyses:rooms.map((room,layoutIndex)=>makeDemoLayoutAnalysis(room,[80+index+layoutIndex,85+index,88-layoutIndex,82+room])),history:[{time:'2026-12-01 09:30',content:'户型指数分析更新（原型示例）。'}]});
+    LAYOUT_DEMO_SOURCES.push({id:community.sourceCommunityId,recordType:'community',sourceName:'贝壳小区',communityName:community.name,city:community.city,district:community.district,block:community.block,firstTime:'2026-10-22 09:20',lastTime:'2026-12-01 09:30',masterCommunityId:community.id,masterCommunityName:community.name,history:[{time:'2026-12-01 09:30',content:'户型资料更新（原型示例）。'}]});
     LAYOUT_DEMO_RELATIONS.push({id:community.sourceCommunityId,masterId:community.id,source:'贝壳小区',name:community.name,relation:'已挂接',formation:'贝壳小区初始化',updatedAt:'2026-12-01 09:30'});
 });
 
 
 // 居室分组分析仅保存在来源小区和主小区分组结果中，不属于单张户型图。
-const WUXI_LAYOUT_ANALYSES=[LAYOUT_INDEX_EXAMPLE,makeDemoLayoutAnalysis(2),makeDemoLayoutAnalysis(3)];
 Object.values(COMMUNITY_LAYOUTS).flat().forEach(layout=>{
     layout.sourceRefs=[{sourceCommunityId:layout.sourceCommunityId,sourceCommunityName:layout.sourceCommunityName,sourceLayoutId:layout.sourceLayoutId}];
 });
 const multiDemoCommunity=LAYOUT_DEMO_COMMUNITIES.find(item=>item.name==='御锦城');
 if(multiDemoCommunity){
     const sourceId=multiDemoCommunity.sourceCommunityId+'-ALT',sourceName='御锦城南区';
-    const analysis=makeDemoLayoutAnalysis(3,[86,90,83,89]);
-    LAYOUT_DEMO_SOURCES.push({id:sourceId,recordType:'community',sourceName:'贝壳小区',communityName:sourceName,city:multiDemoCommunity.city,district:multiDemoCommunity.district,block:multiDemoCommunity.block,masterCommunityId:multiDemoCommunity.id,masterCommunityName:multiDemoCommunity.name,firstTime:'2026-12-01 09:20',lastTime:'2026-12-01 09:30',indexAnalyses:[analysis],history:[{time:'2026-12-01 09:30',content:'三居分组分析更新（原型示例）。'}]});
+    LAYOUT_DEMO_SOURCES.push({id:sourceId,recordType:'community',sourceName:'贝壳小区',communityName:sourceName,city:multiDemoCommunity.city,district:multiDemoCommunity.district,block:multiDemoCommunity.block,masterCommunityId:multiDemoCommunity.id,masterCommunityName:multiDemoCommunity.name,firstTime:'2026-12-01 09:20',lastTime:'2026-12-01 09:30',history:[{time:'2026-12-01 09:30',content:'户型资料更新（原型示例）。'}]});
     LAYOUT_DEMO_RELATIONS.push({id:sourceId,masterId:multiDemoCommunity.id,source:'贝壳小区',name:sourceName,relation:'已挂接',formation:'系统识别挂接',updatedAt:'2026-12-01 09:30'});
     const community=REAL_COMMUNITIES.find(item=>item.id===multiDemoCommunity.id);if(community)community.sourceCount=2;
     const rows=COMMUNITY_LAYOUTS[multiDemoCommunity.id],base=rows.find(item=>item.rooms===3);
     rows.push({...base,id:base.id+'-B',name:'3室2厅2卫 · 126.8㎡',areaValue:126.8,area:'126.8㎡',areaRange:'126.8㎡',listings:[{sourceHouseId:'BK-DEMO-H-0-3B',area:'126.8㎡',totalPrice:'208',status:'上架',updatedAt:'2026-12-01 09:30'}],sourceLayoutId:base.sourceLayoutId+'-B',image:makeCommunityLayoutImage('family','3室2厅2卫 · 126.8㎡（示意图）')});
-    // 四室示例有来源分组分析，暂没有对应户型图。
-    LAYOUT_DEMO_SOURCES.find(item=>item.id===multiDemoCommunity.sourceCommunityId).indexAnalyses.push(makeDemoLayoutAnalysis(4,[84,88,86,90]));
 }
 
 const TRANSACTION_FIELD_PAIRS=[['小区名称','communityName'],['城市','cityName'],['行政区','district'],['板块','block'],['户型','layout'],['建筑面积（㎡）','area'],['套内面积（㎡）','insideArea'],['挂牌总价（万元）','listingPrice'],['成交总价（万元）','dealPrice'],['成交单价（元/㎡）','unitPrice'],['成交时间','dealDate'],['楼层','floor'],['装修情况','decoration'],['成交周期','dealCycle'],['室数','rooms'],['厅数','halls'],['来源房源ID','sourceHouseId'],['来源小区ID','sourceCommunityId'],['业务摘要','summary'],['实得面积比例','usableAreaRatio'],['电梯','elevator'],['梯户比例','ladderRatio'],['户型结构','layoutStructure'],['房屋年限','houseAge'],['小区最新挂牌均价','communityAvgPrice'],['首次接入时间','firstTime'],['来源更新时间','sourceUpdatedAt'],['平台同步时间','syncedAt']];
-const RECENT_TRANSACTION_DEMOS=[
- {id:'BK-DEAL-DEMO-SX-001',recordType:'transaction',sourceName:'贝壳成交',communityName:'水榭花都',cityName:null,district:'',block:'',layout:'2室1厅',area:47.73,insideArea:null,listingPrice:18.8,dealPrice:null,unitPrice:null,dealDate:'2026-10-27',floor:'中楼层',decoration:'精装',dealCycle:1152,rooms:2,halls:1,elevator:'有',sourceHouseId:'',sourceCommunityId:'',firstTime:'2026-12-03 09:00',lastTime:'2026-12-03 09:00',sourceUpdatedAt:null,syncedAt:'2026-12-03 09:00',history:[{time:'2026-12-03 09:00',content:'截图可见字段演示：成交价格暂无，城市及区属未展示，不补造来源值。'}]},
- {id:'BK-DEAL-DEMO-YJ-001',recordType:'transaction',sourceName:'贝壳成交',communityName:'御锦城',cityName:'西安市',district:'浐灞国际港',block:'浐河西路',layout:'3室2厅',area:118.2,listingPrice:155,dealPrice:148,unitPrice:12521,dealDate:'2026-11-24',floor:'中楼层',decoration:'精装',dealCycle:65,rooms:3,halls:2,elevator:'有',firstTime:'2026-12-03 09:00',lastTime:'2026-12-03 09:00',sourceUpdatedAt:null,syncedAt:'2026-12-03 09:00',history:[{time:'2026-12-03 09:00',content:'贝壳成交替补交互示例，非线上测量数据。'}]},
- {id:'BK-DEAL-DEMO-YJ-002',recordType:'transaction',sourceName:'贝壳成交',communityName:'御锦城南区',cityName:'西安市',layout:'2室2厅',area:89.6,listingPrice:120,dealPrice:null,unitPrice:null,dealDate:'2026-11-12',floor:'高楼层',rooms:2,halls:2,firstTime:'2026-12-03 09:00',lastTime:'2026-12-03 09:00',syncedAt:'2026-12-03 09:00',history:[{time:'2026-12-03 09:00',content:'缺价但可用的贝壳成交示例。'}]},
- {id:'BK-DEAL-DEMO-WX-001',recordType:'transaction',sourceName:'贝壳成交',communityName:'观山名筑北区',cityName:'无锡市',layout:'3室2厅',area:118.6,dealPrice:199,dealDate:'2026-12-01',firstTime:'2026-12-03 09:00',lastTime:'2026-12-03 09:00',history:[{time:'2026-12-03 09:00',content:'同时存在365时不采用贝壳的边界示例。'}]}
-];
 // 西安行情为交互示例值，不代表线上实测值或尚待确认的MRD计算结论。
 const XIAN_MARKET_FIELDS = ["成交量（月）", "看房量（月）", "有带看房源量（月）", "新增挂牌（月）", "挂牌率（近一年）", "换手率（近一年）"];
 const XIAN_MARKET_DEMOS = {
-    '御锦城':{values:[2,57,18,6,4.20,0.22,8,0],dealSource:'贝壳成交'},
+    '御锦城':{values:[2,57,18,6,4.20,0.22,8,0],dealSource:'365成交'},
     '金地湖城大境':{values:[3,75,22,9,3.60,0.30,12,1],dealSource:'365成交'},
     '中海曲江大城':{values:[0,null,0,null,null,null,null,0],dealSource:'来源成交'}
 };
 const COMMUNITY_REPRICE_FIELDS = ["降价房源数（近半年）", "涨价房源数（近半年）"];
 const COMMUNITY_REPRICE_DEMOS = {"御锦城": [18, 2], "金地湖城大境": [24, 3], "中海曲江大城": [null, 0], "观山名筑北区": [12, 0], "溪语悦庭": [9, 1]};
 const COMMUNITY_REPRICE_RULE_SECTIONS = [{"key": "global-reprice-0", "label": "需求", "blocks": [{"type": "text", "text": "根据来源房源动态明细及有效归属关系，直接形成主小区近半年涨价、降价房源数。两项字段全站使用本方案，不先执行或回退原来源采用流程，不纳入西安专用行情方案。统计对象为房源数，不以房源调价次数结果替代。"}]}, {"key": "global-reprice-1", "label": "输入", "blocks": [{"type": "table", "headers": ["输入内容", "数据位置", "使用说明"], "rows": [["房源动态明细", "来源对象－房源", "两项字段的来源输入"], ["房源所属来源小区及来源小区与主小区的有效关系", "现有来源关系", "确定来源房源所属主小区，不跨小区借用动态"], ["其他必要输入及统计时间范围", "下述MRD对应项", "具体计算逻辑以MRD为准，不在本方案另列公式"]]}]}, {"key": "global-reprice-2", "label": "输出", "blocks": [{"type": "table", "headers": ["结果字段", "结果形式示例"], "rows": [["降价房源数（近半年）", "8套（26年11月数据）"], ["涨价房源数（近半年）", "0套（26年11月数据）"]]}, {"type": "text", "text": "以上为展示格式示例，不代表线上统计值。非空结果统一使用“字段值及单位（YY年MM月数据）”；月份标明该近半年窗口结果实际所属的数据月份，不表示仅统计该月，也不用执行月份、采集或入库时间代替。近半年窗口边界以MRD对应项为准。"}, {"type": "text", "text": "输入可用且按对应口径确认结果为0时，正常展示0及数据月份。输入不足、无法形成可靠结果或无法确认数据月份时结果为空，页面显示“-”，不补0或当前月份。取值依据保留实际输入、主小区归属关系、近半年统计范围和数据月份。"}]}, {"key": "global-reprice-3", "label": "规则", "blocks": [{"type": "ordered", "items": ["两项字段统一命名为“降价房源数（近半年）”“涨价房源数（近半年）”，复用既有字段行，不另建同义字段。", "两项字段全站直接由本方案形成最终结果，取值方式为生产方案，不设置原流程优先、空值补值或无结果后回退。", "具体计算逻辑以《AI房地产数据平台定向补采三期需求》MRD文末“三、具体采集点位说明”第3项“小区侧生产方案数据处理”的嵌入表格中“字段定义及数据来源”列为准：降价房源数对应第7行C7，涨价房源数对应第8行C8；原文使用“降价房源数量（近半年）”“涨价房源数量（近半年）”。本期全站适用范围以本方案为准，不沿用MRD中的西安限定。", "本方案只引用上述对应计算说明，不以MRD其他内容扩展需求，不自行补写公式或统计窗口边界。", "本方案与房源级近半年调价次数统计分别维护，不将房源调价次数求和作为主小区调价房源数。"]}]}, {"key": "global-reprice-4", "label": "更新", "blocks": [{"type": "list", "items": ["首次运行：方案生效后，对全站适用主小区根据已明确且可用的输入形成结果；不能形成可靠结果时不填示例值或默认0。", "统计月份推进：刷新对应数据月份的近半年结果，不将上一数据月份结果仅修改月份后沿用。", "后续更新：来源房源动态明细、房源归属关系或来源小区与主小区挂接关系新增、变化、撤回时，更新受影响主小区及对应月份的结果。", "来源更新失败不视为有效数据撤回，沿用既有异常处理和历史追溯能力。保留历史结果、数据月份和实际取值依据。"]}]}, {"key": "global-reprice-5", "label": "验收", "blocks": [{"type": "table", "headers": ["场景", "预期结果"], "rows": [["西安和其他城市主小区", "两项均使用本方案，不受西安方案适用范围限制"], ["字段名称和统计范围", "全站统一为降价房源数（近半年）、涨价房源数（近半年）"], ["同一房源多次调价", "按MRD对应口径核对房源数，不以调价次数总和替代"], ["有效0和输入不足", "有效0带真实数据月份；输入不足显示“-”，不回退原来源采用"], ["数据月份与执行月份不同", "显示近半年窗口结果实际所属数据月份，不标执行月份或解释为单月数"], ["主小区关系变化", "更新变化前后受影响主小区，不保留失效归属"], ["原型取值追溯", "当前结果、数据月份、近半年范围、实际依据及独立方案入口可查看，并可返回原主小区"]]}]}, {"key": "global-reprice-6", "label": "待对接核实", "blocks": [{"type": "text", "text": "MRD对应项未明确的输入覆盖、统计边界或重复记录处理，按对应项补充确认，不由本方案补造具体计算逻辑；输入不充分的城市或主小区不以0冒充有效结果。"}]}];
-const XIAN_MARKET_RULE_SECTIONS = [{"key": "xa-market-0", "label": "更新记录", "blocks": [{"type": "table", "headers": ["更新日期", "变更明细"], "rows": [["2026-12-04", "西安行情方案负责六项字段；涨降价房源数调整为近半年口径，移交全站独立方案。"]]}, {"type": "list", "items": ["对象与结果字段：主小区－成交量（月）、看房量（月）、有带看房源量（月）、新增挂牌（月）、挂牌率（近一年）、换手率（近一年）", "适用范围：西安主小区。"]}, {"type": "text", "text": "涨价房源数（近半年）、降价房源数（近半年）全站由主小区近半年调价房源统计负责。"}]}, {"key": "xa-market-1", "label": "需求", "blocks": [{"type": "text", "text": "根据已入库的来源房源、来源成交及其与主小区的有效关系，直接形成西安六项行情结果，并标明结果所属的数据月份。西安不先执行或回退到原有行情生产、来源采用流程。其他城市上述六项维持既有取值方式；西安其他由原方案负责的字段继续沿用既有规则。"}]}, {"key": "xa-market-2", "label": "输入", "blocks": [{"type": "table", "headers": ["输入内容", "数据位置", "使用范围"], "rows": [["近期带看次数", "来源对象－房源", "看房量（月）、有带看房源量（月）"], ["挂牌时间", "来源对象－房源", "新增挂牌（月）、挂牌率（近一年）"], ["365成交、贝壳成交及成交时间", "来源对象－成交", "成交量（月）、换手率（近一年）"], ["贝壳成交的来源小区ID", "来源对象－成交", "对应既有贝壳来源小区，再通过有效挂接关系归属主小区"], ["房源所属来源小区、来源小区与主小区有效关系", "现有来源关系", "限定各项输入所属的主小区"], ["365成交的归属依据", "最近成交明细加工", "仅复用365成交与主小区的关联关系，不使用最近10条展示结果作为统计输入"], ["其他必要输入及统计时间范围", "下述MRD对应项", "具体计算逻辑以MRD为准，不在本方案另列公式"]]}]}, {"key": "xa-market-3", "label": "输出", "blocks": [{"type": "text", "text": "以下均为原型格式示例，不代表线上统计值。"}, {"type": "table", "headers": ["结果字段", "结果形式"], "rows": [["成交量（月）", "2套（26年11月数据）"], ["看房量（月）", "57次（26年11月数据）"], ["有带看房源量（月）", "18套（26年11月数据）"], ["新增挂牌（月）", "6套（26年11月数据）"], ["挂牌率（近一年）", "4.20%（26年11月数据）"], ["换手率（近一年）", "0.22%（26年11月数据）"]]}, {"type": "text", "text": "所有非空结果使用“字段值及单位（YY年MM月数据）”，月份取本次结果实际所属的数据月份，不用执行月份、采集时间、入库时间代替。挂牌率、换手率仍为近一年口径，括号标明该年度窗口结果所属的数据月份，不改成单月比率。涨价、降价房源数由全站独立方案负责，不属于本方案。"}, {"type": "text", "text": "输入可用且按对应口径确认结果为0时，正常展示0及数据月份。输入不足、无法形成可靠结果或不能确认数据月份时结果为空，页面显示“-”，不以0或当前月份补齐。取值依据记录实际采用的输入、归属依据、统计范围和数据月份，不重复展示未采用候选。"}]}, {"key": "xa-market-4", "label": "规则", "blocks": [{"type": "heading", "text": "1. 城市与结果归属"}, {"type": "ordered", "items": ["本方案只负责西安上述六个字段的最终结果，不保留原流程优先、原流程补值或无结果后回退的分支。", "其他城市继续执行原生产方案或来源采用，不启用本次新增统计。有带看房源量（月）本期仅在西安启用。", "西安的挂牌均价（月）、成交均价（月）、看房人数（月）、成交周期（月）等未列入本方案的字段，继续执行既有规则。", "同一主小区、同一字段只由当前适用方案形成最终结果。后续原渠道具备同口径、同统计周期的有效数据后，可按字段恢复原生产方案或来源采用并解除本方案关联；本期不建设自动切换。原方案和历史取值依据保留用于追溯。"]}, {"type": "heading", "text": "2. 成交量（月）"}, {"type": "text", "text": "每月统计对应主小区上月的365成交数据量；该月没有有效365成交时，使用该月贝壳成交数据统计，不把两路数据混合相加。"}, {"type": "text", "text": "365成交与主小区的关联关系沿用最近成交明细加工的365归属规则。贝壳通过“成交的来源小区ID → 既有贝壳来源小区 → 有效挂接主小区”归集；无法对应有效来源小区或无有效挂接时不猜测归属。统计使用目标月份的完整有效成交记录，不受最近成交明细最多10条的展示限制。"}, {"type": "heading", "text": "3. 其他五个字段"}, {"type": "text", "text": "具体计算逻辑以《AI房地产数据平台定向补采三期需求》MRD文末“三、具体采集点位说明”第3项“小区侧生产方案数据处理”的嵌入表格中“字段定义及数据来源”列为准。仅引用这些对应项，不以MRD其他内容扩展本期需求。"}, {"type": "table", "headers": ["结果字段", "MRD定位", "补充约束"], "rows": [["看房量（月）", "第2行，C2", "输入为来源房源近期带看次数"], ["有带看房源量（月）", "第3行，C3", "输入为来源房源近期带看次数"], ["新增挂牌（月）", "第4行，C4", "输入为来源房源挂牌时间；该处计算说明目前为空，待业务补充"], ["挂牌率（近一年）", "第5行，C5", "输入包含来源房源挂牌时间"], ["换手率（近一年）", "第6行，C6", "成交套数优先365，没有再使用贝壳；两路数据不混合相加"]]}, {"type": "text", "text": "MRD表述与月度字段的统计时间、次数或人数含义存在不一致时，保留对应待确认项，不自行推导或补写计算公式。"}]}, {"key": "xa-market-5", "label": "运行", "blocks": [{"type": "list", "items": ["首次运行：方案生效后，对西安适用主小区按已明确且可用的输入形成结果；计算口径尚未明确的字段不填演示值或默认0。", "月份推进：每月形成新数据月份的结果；成交量（月）统计上月，其他字段统计时间范围按MRD对应项确认执行。数据月份由业务统计范围确定。", "后续更新：方案使用的房源输入、成交记录、归属依据或来源小区挂接关系新增、变化、撤回时，更新受影响主小区及相应数据月份的结果；无关字段变化不重算其他指标。", "来源更新失败不视为有效数据撤回，不将历史月份结果改标为新月份；沿用既有异常处理和历史追溯能力。"]}]}, {"key": "xa-market-6", "label": "验收", "blocks": [{"type": "table", "headers": ["场景", "预期结果"], "rows": [["西安六项字段", "直接关联本方案；无原行情流程优先或回退分支"], ["其他城市上述六项及西安其他由原方案负责的字段", "原取值方式和原结果规则保持可用"], ["目标月有365成交", "使用该月365，不混入贝壳"], ["目标月无365、有有效贝壳成交", "按来源小区ID与有效挂接关系归集贝壳成交"], ["成交超过10条", "按目标月份完整有效记录统计，不截取最近10条"], ["月份与执行时间不同", "结果标注真实数据月份，不标执行月份"], ["年度比率", "保留近一年口径，同时显示该结果所属数据月份"], ["有效0与缺失", "有效0带数据月份正常展示；缺失或无法确认数据月份时显示“-”"], ["取值详情及方案入口", "能查看数据月份、实际依据和对应方案，关闭或返回保留原主小区及筛选"]]}]}, {"key": "xa-market-7", "label": "待对接核实", "blocks": [{"type": "list", "items": ["贝壳成交接口须核实是否返回可对应既有来源小区的有效来源小区ID及其城市覆盖；本方案以ID关联为要求，不据此声称接口已具备能力，不以名称匹配静默替代。", "MRD C4计算说明待补充；C2与月度字段的统计时间及次数含义须确认一致。待确认内容不由本方案补造公式。"]}]}];
+const PROPERTY_RULE_SECTIONS = [{"key": "property-0", "label": "需求", "blocks": [{"type": "text", "text": "将各来源的物业类型映射为统一的标准物业类型。"}]}, {"key": "property-1", "label": "输入", "blocks": [{"type": "table", "headers": ["输入字段", "数据位置", "使用说明"], "rows": [["物业类型", "来源对象－房源", "原始物业类型值"]]}]}, {"key": "property-2", "label": "输出", "blocks": [{"type": "text", "text": "标准物业类型"}]}, {"key": "property-3", "label": "规则", "blocks": [{"type": "list", "items": ["匹配方式：按“来源平台 + 来源原值”精确匹配。保留来源平台条件是因为各来源枚举不同，会改变映射结果，不是因为某个来源缺值较多。"]}, {"type": "table", "headers": ["来源名称", "来源原值", "标准物业类型"], "rows": [["安居客房源", "普通住宅", "住宅"], ["安居客房源", "别墅", "别墅"], ["安居客房源", "公寓", "公寓"], ["安居客房源", "平房", "平房"], ["安居客房源", "其它", "其他"], ["贝壳房源", "普通住宅", "住宅"], ["贝壳房源", "别墅", "别墅"], ["贝壳房源", "四合院", "别墅"], ["贝壳房源", "商铺", "商铺"], ["贝壳房源", "底商", "商铺"], ["贝壳房源", "商住两用", "商住两用"], ["贝壳房源", "商业办公类", "写字楼"], ["贝壳房源", "写字楼", "写字楼"], ["贝壳房源", "酒店式公寓", "公寓"], ["贝壳房源", "公寓", "公寓"], ["贝壳房源", "平房", "平房"], ["贝壳房源", "厂房仓库", "厂房仓库"], ["贝壳房源", "车库", "车库车位"], ["365房源", "住宅", "住宅"], ["365房源", "别墅", "别墅"], ["365房源", "商铺", "商铺"], ["365房源", "公寓", "公寓"], ["365房源", "写字楼", "写字楼"], ["365房源", "厂房仓库", "厂房仓库"], ["365房源", "车库车位", "车库车位"], ["巧房房源", "普通住宅", "住宅"], ["巧房房源", "别墅", "别墅"], ["巧房房源", "公寓", "公寓"], ["巧房房源", "平房", "平房"], ["巧房房源", "其他", "其他"], ["巧房房源", "老公房", "住宅"], ["巧房房源", "新里洋房", "住宅"], ["巧房房源", "四合院", "别墅"], ["巧房房源", "排屋", "别墅"], ["辉达房源", "APARTMENT", "住宅"], ["辉达房源", "SHOP", "商铺"], ["辉达房源", "HOTEL_LODGINGHOUSE", "公寓"], ["辉达房源", "NORMAL_LODGINGHOUSE", "公寓"], ["辉达房源", "VILLA", "别墅"], ["辉达房源", "LIVINGBUILDING", "商住两用"], ["辉达房源", "BIZ_LODGINGHOUSE", "公寓"], ["辉达房源", "BUILDING", "写字楼"], ["辉达房源", "ACARBARN", "车库车位"], ["辉达房源", "住宅", "住宅"], ["辉达房源", "别墅", "别墅"], ["辉达房源", "酒店式公寓", "公寓"], ["辉达房源", "商务公寓", "公寓"], ["辉达房源", "普通公寓", "公寓"], ["辉达房源", "商住", "商住两用"], ["我爱我家房源", "普通住宅", "住宅"], ["我爱我家房源", "别墅", "别墅"], ["我爱我家房源", "商业", "商铺"], ["我爱我家房源", "公寓", "公寓"], ["我爱我家房源", "写字楼", "写字楼"], ["我爱我家房源", "其他", "其他"]]}, {"type": "list", "items": ["来源原值为空时，标准物业类型输出为空，原因为“无可用输入”。", "来源平台未配置映射或来源原值未命中映射时，标准物业类型输出为空，原因为“规则未形成结果”。", "同一输入同时命中多个标准类型时，标准物业类型输出为空，原因为“输入冲突”。"]}]}, {"key": "property-4", "label": "运行", "blocks": [{"type": "list", "items": ["挂牌状态约束：挂牌状态为“上架”或“疑似下架”时，才按本方案的首次运行和后续更新条件执行；挂牌状态为“下架”时不执行。", "下架处理：下架前已形成生产结果的，保留最后一次结果且不再更新；尚未形成生产结果的，字段继续使用既有来源采用默认值，没有可采用来源值时显示 -。", "恢复生产：挂牌状态由“下架”转为“上架”或“疑似下架”时触发本方案；尚无生产结果、下架期间相关输入发生变化、方案版本要求重算或结果依赖时间窗口时重新生产，否则继续使用已有结果。", "首次运行：方案生效时，对当时适用的房源按当前可用输入生产一次；后续新进入适用范围的房源首次具备输入时生产。", "后续更新：来源平台或来源房源物业类型变化后更新；安居客映射生效时，对符合挂牌状态约束的已有安居客房源按新增映射生产一次。"]}]}, {"key": "property-5", "label": "验收", "blocks": [{"type": "list", "items": ["验收类型：精确规则型。", "验收方式：覆盖各来源已配置值、空值、未配置来源、未命中值和重复命中，精确比对标准值及无结果原因。", "上线标准：正式样本结果正确率、取值依据可追溯率均为 100%；标准值和完整映射已确认；红线问题为 0。", "红线：未命中、未配置或重复命中的输入形成标准物业类型，或同一映射产生多个结果。", "回归：标准值或来源映射变化后，重跑受影响来源、全部红线及已确认历史问题。"]}]}];
+const RECENT_DEAL_RULE_SECTIONS = [{"key": "recent-deal-0", "label": "需求", "blocks": [{"type": "text", "text": "使用好好选房（365成交）为主小区形成最近0至10条有效成交明细。仅使用已入库的当前来源数据。"}]}, {"key": "recent-deal-1", "label": "输入", "blocks": [{"type": "table", "headers": ["输入", "使用说明"], "rows": [["来源对象－成交中的365成交", "来源成交ID、小区名称、城市、成交日期、成交总价、成交单价、建筑面积、户型、楼层"], ["主小区名称与城市", "形成同城名称候选"], ["全部有效挂接来源小区名称及关系", "补充主小区的来源小区名称候选"]]}]}, {"key": "recent-deal-2", "label": "规则", "blocks": [{"type": "ordered", "items": ["沿用“主小区名称＋全部有效挂接来源小区名称”作为候选，完全匹配同城365成交的小区名称。不使用模糊、包含、别名或不同分期补齐。", "同一成交可归属多个同城主小区时，不进入任何主小区结果；名称或城市无法确认时不跨城猜测归属。", "有可用来源成交ID、可确认所属小区且成交日期有效的已成交记录可进入结果。缺少成交总价或单价，不单独构成无效条件；挂牌价不能替代成交价。", "统一日期和已有数值单位格式，按“来源＋来源成交ID”去重；相同记录的更新使用当前版本。", "按成交日期倒序取最多10条，同日按来源成交ID稳定排列。不足10条按实际数量展示，没有有效记录时输出空列表。", "展示成交日期、成交总价、成交单价、建筑面积、户型、楼层，有值才展示该项。取值详情展示实际来源、命中的名称和有效关系，可追溯来源成交。", "无候选时记录“无可用输入”；候选未命中、归属不唯一或日期等不满足条件时记录“规则未形成结果”。"]}]}, {"key": "recent-deal-3", "label": "更新", "blocks": [{"type": "list", "items": ["首次运行：按当前有效365成交及归属关系形成结果。", "365成交新增、更新、撤回或参与生产的成交字段变化时，重新计算受影响主小区。", "主小区名称、城市，或来源小区名称、挂接关系变化时，对变化前后涉及的主小区重新计算；失效关系的记录不再进入当前结果。", "来源更新失败不视为有效记录撤回，继续读取已入库有效数据。"]}]}, {"key": "recent-deal-4", "label": "验收", "blocks": [{"type": "list", "items": ["同城名称精确匹配，归属不唯一、不同城市或不同分期不误用。", "缺少成交价但日期等有效的记录展示其余明细，挂牌价不替代成交价。", "重复ID只输出一次；日期倒序，超过10条截取10条，不足10条按实际数量输出，无有效记录输出空列表。", "成交撤回及关系解除后更新受影响主小区，来源失败不当作撤回。"]}]}];
+const XIAN_MARKET_RULE_SECTIONS = [{"key": "xa-market-0", "label": "需求", "blocks": [{"type": "text", "text": "根据已入库的来源房源、来源成交及其与主小区的有效关系，直接形成西安六项行情结果，并标明结果所属的数据月份。西安不先执行或回退到原有行情生产、来源采用流程。其他城市上述六项维持既有取值方式；西安其他由原方案负责的字段继续沿用既有规则。"}]}, {"key": "xa-market-1", "label": "输入", "blocks": [{"type": "table", "headers": ["输入内容", "数据位置", "使用范围"], "rows": [["近期带看次数", "来源对象－房源", "看房量（月）、有带看房源量（月）"], ["挂牌时间", "来源对象－房源", "新增挂牌（月）、挂牌率（近一年）"], ["365成交及成交时间", "来源对象－成交", "成交量（月）、换手率（近一年）"], ["房源所属来源小区、来源小区与主小区有效关系", "现有来源关系", "限定各项输入所属的主小区"], ["365成交的归属依据", "最近成交明细加工", "仅复用365成交与主小区的关联关系，不使用最近10条展示结果作为统计输入"], ["其他必要输入及统计时间范围", "下述MRD对应项", "具体计算逻辑以MRD为准，不在本方案另列公式"]]}]}, {"key": "xa-market-2", "label": "输出", "blocks": [{"type": "text", "text": "以下均为原型格式示例，不代表线上统计值。"}, {"type": "table", "headers": ["结果字段", "结果形式"], "rows": [["成交量（月）", "2套（26年11月数据）"], ["看房量（月）", "57次（26年11月数据）"], ["有带看房源量（月）", "18套（26年11月数据）"], ["新增挂牌（月）", "6套（26年11月数据）"], ["挂牌率（近一年）", "4.20%（26年11月数据）"], ["换手率（近一年）", "0.22%（26年11月数据）"]]}, {"type": "text", "text": "所有非空结果使用“字段值及单位（YY年MM月数据）”，月份取本次结果实际所属的数据月份，不用执行月份、采集时间、入库时间代替。挂牌率、换手率仍为近一年口径，括号标明该年度窗口结果所属的数据月份，不改成单月比率。涨价、降价房源数由全站独立方案负责，不属于本方案。"}, {"type": "text", "text": "输入可用且按对应口径确认结果为0时，正常展示0及数据月份。输入不足、无法形成可靠结果或不能确认数据月份时结果为空，页面显示“-”，不以0或当前月份补齐。取值依据记录实际采用的输入、归属依据、统计范围和数据月份，不重复展示未采用候选。"}]}, {"key": "xa-market-3", "label": "规则", "blocks": [{"type": "heading", "text": "1. 城市与结果归属"}, {"type": "ordered", "items": ["本方案只负责西安上述六个字段的最终结果，不保留原流程优先、原流程补值或无结果后回退的分支。", "其他城市继续执行原生产方案或来源采用，不启用本次新增统计。有带看房源量（月）本期仅在西安启用。", "西安的挂牌均价（月）、成交均价（月）、看房人数（月）、成交周期（月）等未列入本方案的字段，继续执行既有规则。", "同一主小区、同一字段只由当前适用方案形成最终结果。后续原渠道具备同口径、同统计周期的有效数据后，可按字段恢复原生产方案或来源采用并解除本方案关联；本期不建设自动切换。原方案和历史取值依据保留用于追溯。"]}, {"type": "heading", "text": "2. 成交量（月）"}, {"type": "text", "text": "每月统计对应主小区上月的365成交数据量。结果为0与输入不足仍按本方案的有效0、空值规则分别处理。"}, {"type": "text", "text": "365成交与主小区的关联关系沿用最近成交明细加工的365归属规则。统计使用目标月份的完整有效成交记录，不受最近成交明细最多10条的展示限制。"}, {"type": "heading", "text": "3. 其他五个字段"}, {"type": "text", "text": "具体计算逻辑以《AI房地产数据平台定向补采三期需求》MRD文末“三、具体采集点位说明”第3项“小区侧生产方案数据处理”的嵌入表格中“字段定义及数据来源”列为准。仅引用这些对应项，不以MRD其他内容扩展本期需求。"}, {"type": "table", "headers": ["结果字段", "MRD定位", "补充约束"], "rows": [["看房量（月）", "第2行，C2", "输入为来源房源近期带看次数"], ["有带看房源量（月）", "第3行，C3", "输入为来源房源近期带看次数"], ["新增挂牌（月）", "第4行，C4", "输入为来源房源挂牌时间；该处计算说明目前为空，待业务补充"], ["挂牌率（近一年）", "第5行，C5", "输入包含来源房源挂牌时间"], ["换手率（近一年）", "第6行，C6", "成交套数使用365；具体计算逻辑以MRD为准"]]}, {"type": "text", "text": "MRD表述与月度字段的统计时间、次数或人数含义存在不一致时，保留对应待确认项，不自行推导或补写计算公式。"}]}, {"key": "xa-market-4", "label": "运行", "blocks": [{"type": "list", "items": ["首次运行：方案生效后，对西安适用主小区按已明确且可用的输入形成结果；计算口径尚未明确的字段不填演示值或默认0。", "月份推进：每月形成新数据月份的结果；成交量（月）统计上月，其他字段统计时间范围按MRD对应项确认执行。数据月份由业务统计范围确定。", "后续更新：方案使用的房源输入、成交记录、归属依据或来源小区挂接关系新增、变化、撤回时，更新受影响主小区及相应数据月份的结果；无关字段变化不重算其他指标。", "来源更新失败不视为有效数据撤回，不将历史月份结果改标为新月份；沿用既有异常处理和历史追溯能力。"]}]}, {"key": "xa-market-5", "label": "验收", "blocks": [{"type": "table", "headers": ["场景", "预期结果"], "rows": [["西安六项字段", "直接关联本方案；无原行情流程优先或回退分支"], ["其他城市上述六项及西安其他由原方案负责的字段", "原取值方式和原结果规则保持可用"], ["目标月有365成交", "使用该月365成交统计"], ["成交超过10条", "按目标月份完整有效记录统计，不截取最近10条"], ["月份与执行时间不同", "结果标注真实数据月份，不标执行月份"], ["年度比率", "保留近一年口径，同时显示该结果所属数据月份"], ["有效0与缺失", "有效0带数据月份正常展示；缺失或无法确认数据月份时显示“-”"], ["取值详情及方案入口", "能查看数据月份、实际依据和对应方案，关闭或返回保留原主小区及筛选"]]}]}, {"key": "xa-market-6", "label": "待对接核实", "blocks": [{"type": "list", "items": ["MRD C4计算说明待补充；C2与月度字段的统计时间及次数含义须确认一致。待确认内容不由本方案补造公式。"]}]}];
 const ORIGINAL_MARKET_RULE_SECTIONS = [{"key": "original-market-0", "label": "更新记录", "blocks": [{"type": "table", "headers": ["更新日期", "变更明细"], "rows": [["2026-12-04", "明确西安成交量（月）、看房量（月）、新增挂牌（月）由西安独立方案直接生产；其他城市及西安其余原字段沿用本方案。"]]}, {"type": "list", "items": ["对象与结果字段：主小区－挂牌均价（月）、成交均价（月）、成交量（月）、看房人数（月）、成交周期（月）、看房量（月）、新增挂牌（月）", "适用范围：其他城市继续负责上述七项；西安仅继续负责挂牌均价（月）、成交均价（月）、看房人数（月）、成交周期（月）。西安另外三项由主小区市场行情生产（西安）直接生产，不先执行或回退到本方案。"]}]}, {"key": "original-market-1", "label": "需求", "blocks": [{"type": "text", "text": "从主小区已挂接的贝壳来源小区读取月度行情原始值及其对应数据时间，形成“字段值（数据时间）”的主小区当前值。"}]}, {"key": "original-market-2", "label": "输入", "blocks": [{"type": "table", "headers": ["输入字段", "数据位置", "使用说明"], "rows": [["贝壳来源小区与主小区关系", "来源对象－小区／业务实体－主小区", "仅使用已挂接的贝壳来源小区。"], ["五项月度行情数据时间", "来源对象－小区", "分别对应成交量、看房人数、成交周期、看房量和新增挂牌的数据时间。"], ["月挂牌均价", "来源对象－小区", "取“价格与交易”分类下的挂牌均价原始价格值，用于形成主小区“挂牌均价（月）”。"], ["挂牌均价对应数据时间", "来源对象－小区", "与“价格与交易”分类下的挂牌均价对应的数据时间。"], ["月成交均价", "来源对象－小区", "取“价格与交易”分类下的月成交均价原始价格值，用于形成主小区“成交均价（月）”。"], ["月成交均价对应数据时间", "来源对象－小区", "与月成交均价对应的数据时间。"], ["月成交量", "来源对象－小区", "用于形成主小区“成交量（月）”。"], ["月看房人数", "来源对象－小区", "用于形成主小区“看房人数（月）”。"], ["月成交周期", "来源对象－小区", "用于形成主小区“成交周期（月）”。"], ["月看房量", "来源对象－小区", "用于形成主小区“看房量（月）”。"], ["月新增挂牌（套）", "来源对象－小区", "用于形成主小区“新增挂牌（月）”。"]]}]}, {"key": "original-market-3", "label": "输出", "blocks": [{"type": "table", "headers": ["结果字段", "结果形式"], "rows": [["挂牌均价（月）", "16,515元/㎡（26年01月数据） 或为空。"], ["成交均价（月）", "13,412元/㎡（26年01月数据） 或为空。"], ["成交量（月）", "0套（26年01月数据） 或为空。"], ["看房人数（月）", "26人（26年01月数据） 或为空。"], ["成交周期（月）", "83天（26年01月数据） 或为空。"], ["看房量（月）", "57次（26年01月数据） 或为空。"], ["新增挂牌（月）", "6套（26年01月数据） 或为空。"]]}, {"type": "text", "text": "结果为空时，记录未形成结果原因“无可用输入”。结果非空时，记录实际使用的贝壳来源小区、来源字段值和数据时间。"}, {"type": "text", "text": "取值依据只保存本次实际使用的内容；未使用候选、执行记录和生产版本由系统保存用于审计，不在字段详情默认展示。"}]}, {"key": "original-market-4", "label": "规则", "blocks": [{"type": "text", "text": "在上述适用城市与字段范围内，各字段由本方案独立形成当前值，不执行或回退到来源采用；不覆盖西安独立方案负责的字段。"}, {"type": "table", "headers": ["结果字段", "输入条件", "处理与输出"], "rows": [["挂牌均价（月）", "“价格与交易”分类下的挂牌均价及其对应数据时间均有值", "输出“原始价格值元/㎡（数据时间）”。"], ["成交均价（月）", "“价格与交易”分类下的月成交均价及其对应数据时间均有值", "输出“原始价格值元/㎡（数据时间）”。"], ["成交量（月）", "月成交量及其对应数据时间均有值", "输出“月成交量（数据时间）”。"], ["看房人数（月）", "月看房人数及其对应数据时间均有值", "输出“月看房人数（数据时间）”。"], ["成交周期（月）", "月成交周期及其对应数据时间均有值", "输出“月成交周期（数据时间）”。"], ["看房量（月）", "月看房量及其对应数据时间均有值", "输出“月看房量（数据时间）”。"], ["新增挂牌（月）", "月新增挂牌及其对应数据时间均有值", "输出“月新增挂牌（数据时间）”。"]]}, {"type": "ordered", "items": ["主小区没有已挂接的贝壳来源小区时，所有关联字段输出为空，原因为“无可用输入”。", "每个字段独立判断；两项均价使用各自原始价格和对应数据时间，五项行情指标使用原始指标值和各自对应数据时间，按映射表输出“字段值（数据时间）”。", "挂牌均价（月）和成交均价（月）的数据时间统一格式化为“YY年MM月数据”，例如“26年01月数据”；五项行情指标的数据时间按来源对象提供的文本直接拼接。", "0 为有效字段值，按规则输出；空值、-、--、--人、--天等来源占位内容不形成结果。", "数据时间为空时，不输出仅含字段值的结果。", "不读取其他来源小区数据，不做多来源比对、来源采用、统计或计算；365 小区行情不参与本方案。", "两项均价只读取来源对象－小区“价格与交易”分类下的挂牌均价、月成交均价；不读取“成交热度”分类下的字段。", "后续新增适用字段时，在本方案映射表补充“主小区字段、贝壳来源小区字段和输出方式”；不新增生产方案。"]}]}, {"key": "original-market-5", "label": "运行", "blocks": [{"type": "list", "items": ["首次运行：方案生效时，先清除当前由 365 小区形成的主小区“挂牌均价（月）”结果，再对已挂接贝壳来源小区且具备对应字段值和数据时间的主小区生产一次；后续主小区首次挂接贝壳来源小区并具备输入时生产。", "后续更新：贝壳来源小区对应原始字段值、对应数据时间或其与主小区的挂接关系变化时，重新生产受影响字段；同一次同步中的多项变化合并为一次。"]}]}, {"key": "original-market-6", "label": "验收", "blocks": [{"type": "list", "items": ["验收类型：精确规则型。", "验收方式：覆盖七个映射字段、两项均价的价格与对应数据时间均有值且时间格式正确、五项指标与对应数据时间均有值且按来源文本展示、字段值为 0、字段值为来源占位内容、数据时间为空、无贝壳来源小区、来源字段更新和挂接关系变化场景，核对输出、依据和运行时机。", "上线标准：正式样本输出结果、映射关系、时间拼接和取值依据正确率均为 100%；红线问题为 0。", "红线：读取非贝壳来源小区数据；字段值或对应数据时间缺失时输出结果；将来源占位内容作为结果；字段值为 0 时错误输出为空；字段值与不对应的数据时间拼接；以来源更新时间或平台入库时间替代数据时间。", "回归：字段映射、来源范围、空值规则、数据时间格式或更新条件变化后，重跑全部边界、红线及已确认历史问题。"]}]}, {"key": "original-market-7", "label": "待确认", "blocks": [{"type": "text", "text": "来源对象－小区须具备七个字段各自对应的数据时间；两项均价的数据时间须可格式化为“YY年MM月数据”。字段名称和上游数据形成方式由技术确认；任一字段缺少对应数据时间时，不启用该结果字段。"}]}];
 
 const COMMUNITY_FIELD_CATALOG = [
@@ -3308,7 +3290,7 @@ const COMMUNITY_FIELD_CATALOG = [
     ['市场行情',['挂牌均价（月）','参考均价','在售套数','在租套数','成交均价（周）','成交均价（月）','成交量（周）','成交量（月）','看房人数（周）','看房人数（月）','成交周期（周）','成交周期（月）','看房量（周）','看房量（月）','有带看房源量（月）','新增挂牌（周）','新增挂牌（月）','挂牌率（近一年）','换手率（近一年）','本小区近一年涨跌幅','小区竞争力','降价房源数（近半年）','涨价房源数（近半年）','最近成交明细','交易价值']],
     ['户型信息',['近一年热门成交户型']],
     ['周边配套',['教育-幼儿园','教育-小学','教育-中学','交通-地铁','医疗','生活','休闲','周边小区均价','周边新房均价','周边小区（距离及价格）','周边新房（距离及价格）','周边交通（评价文本）','周边教育（评价文本）','周边商业（评价文本）','周边医疗（评价文本）']],
-    ['小区内容',['小区描述','综合评价','测评标题','小区优势','小区劣势','户型总结','社区氛围','小区评价','小区介绍','小区概况','用户评价','小区实景图片']]
+    ['小区内容',['小区描述','综合评价','测评标题','小区优势','小区劣势','户型总结','社区氛围','小区介绍','小区概况','小区实景图片']]
 ];
 // 原型的导入字段直接复用主小区字段目录；正式产品应从同一字段定义服务生成。
 const COMMUNITY_IMPORT_FIELDS = COMMUNITY_FIELD_CATALOG.flatMap(([group,names])=>names.map(name=>({name,group})));
@@ -3649,35 +3631,6 @@ const housingDataApp = createApp({
             </div>`
         },
 
-        'layout-index-results':{
-            props:['entries','selectionKey'],
-            emits:['select'],
-            computed:{
-                validEntries(){return this.entries || []},
-                activeEntry(){return this.validEntries.find(item=>item.key===this.selectionKey) || this.validEntries[0]},
-                duplicateNames(){return new Set(this.validEntries.filter((item,index,rows)=>rows.some((other,otherIndex)=>otherIndex!==index && other.sourceCommunityName===item.sourceCommunityName)).map(item=>item.sourceCommunityName))}
-            },
-            watch:{entries:{deep:true,handler(){if(!this.validEntries.some(item=>item.key===this.selectionKey))this.$emit('select',this.validEntries[0]?.key || '')}}},
-            template:`<div data-layout-index-results>
-                <div v-if="validEntries.length>1" class="mb-3 flex flex-wrap gap-2" role="tablist" aria-label="居室分析来源">
-                    <button v-for="entry in validEntries" :key="entry.key" @click="$emit('select',entry.key)" role="tab" :aria-selected="activeEntry?.key===entry.key" :class="activeEntry?.key===entry.key ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-slate-200 bg-white text-slate-600'" class="rounded-lg border px-3 py-2 text-left text-sm"><span class="block font-medium">{{entry.sourceCommunityName}}<span v-if="duplicateNames.has(entry.sourceCommunityName)">（{{entry.sourceCommunityId}}）</span></span><span class="mt-1 block text-xs">{{entry.analysis.scopeLabel}}</span></button>
-                </div>
-                <layout-index-analysis :analysis="activeEntry?.analysis"></layout-index-analysis>
-            </div>`
-        },
-        'layout-index-analysis':{
-            props:['analysis'],
-            template:`<section class="rounded-xl border border-slate-200 bg-white overflow-hidden" data-layout-index>
-                <div class="border-b border-slate-200 px-4 py-3"><h4 class="font-semibold text-slate-900">户型指数分析</h4><p v-if="analysis" class="mt-1 text-xs text-slate-500">{{analysis.title}} · 贝壳原始分析</p></div>
-                <div v-if="!analysis" class="p-5 text-sm text-slate-500">暂无对应居室的户型指数分析</div>
-                <div v-else class="space-y-4 p-4">
-                    <p class="text-sm text-slate-600">适用范围：{{analysis.scopeLabel}}<span v-if="analysis.scope==='roomGroup'">（居室分组分析）</span></p>
-                    <div class="grid grid-cols-2 gap-3 sm:grid-cols-4"><div v-for="metric in analysis.metrics" :key="metric.name" class="rounded-lg bg-slate-50 p-3"><div class="text-xs text-slate-500">{{metric.name}}</div><div class="mt-2 text-xl font-semibold text-blue-600">{{metric.value == null ? '暂无数据' : metric.value}}</div></div></div>
-                    <dl class="space-y-3 text-sm leading-6"><div><dt class="font-medium text-slate-900">优势</dt><dd class="text-slate-700 whitespace-pre-wrap break-words">{{analysis.advantages || '暂无数据'}}</dd></div><div><dt class="font-medium text-slate-900">劣势</dt><dd class="text-slate-700 whitespace-pre-wrap break-words">{{analysis.disadvantages || '暂无数据'}}</dd></div></dl>
-                </div>
-            </section>`
-        },
-
         'production-rule-block':{
             props:['block'],
             data(){return {expanded:false,overflows:false,observer:null}},
@@ -3941,7 +3894,7 @@ const housingDataApp = createApp({
                 { value:'transaction', label:'成交' },
                 { value:'market', label:'行情' }
             ],
-            accessSourceOptions:['安居客房源','贝壳房源','365房源','辉达房源','巧房房源','贝壳小区','365小区','辉达小区','巧房小区','365楼盘','贝壳楼盘','好好选房成交','贝壳成交','贝壳行情'],
+            accessSourceOptions:['安居客房源','贝壳房源','365房源','辉达房源','巧房房源','贝壳小区','365小区','辉达小区','巧房小区','365楼盘','贝壳楼盘','好好选房成交','贝壳行情'],
             accessSourceCityMap:{
                 '安居客房源':'西安',
                 '贝壳房源':'南京、无锡、合肥、芜湖、苏州、西安',
@@ -3955,7 +3908,6 @@ const housingDataApp = createApp({
                 '365楼盘':'南京',
                 '贝壳楼盘':'南京、无锡、合肥、芜湖、苏州',
                 '好好选房成交':'南京、无锡、合肥、芜湖、苏州、西安',
-                '贝壳成交':'南京、无锡、合肥、芜湖、苏州、西安',
                 '贝壳行情':'南京、无锡、合肥、芜湖、苏州'
             },
             accessOverviewStats:{
@@ -3987,7 +3939,6 @@ const housingDataApp = createApp({
                 market:[{ id: 11, sourceName: '贝壳行情', total: 811, new: 14, updated: 42, freq: '实时同步', lastUpdate: '2026-05-15 08:00:03' }]
             },
             accessSourceList:[
-                {id:54,name:'贝壳成交',type:'成交',cities:'南京、无锡、合肥、芜湖、苏州、西安',freq:'按既有采集配置',lastUpdate:'2026-12-03 09:00',status:'待接入'},
                 {id:53,name:'安居客房源',type:'房源',cities:'西安',freq:'实时同步',lastUpdate:'2026-10-23 00:00',status:'启用'},
                 { id: 1, name: '贝壳房源', type: '房源', cities: '南京、无锡、合肥、芜湖、苏州、西安', freq: '常规任务＋按需更新', lastUpdate: '2026-06-08 10:08', status: '启用' },
                 { id: 2, name: '365房源', type: '房源', cities: '南京', freq: '每日更新', lastUpdate: '2026-06-08 10:08', status: '启用' },
@@ -4018,7 +3969,7 @@ const housingDataApp = createApp({
             ],
             accessCommunityData:[
                 ...LAYOUT_DEMO_SOURCES,
-                {id:'4120022661307956',recordType:'community',sourceName:'贝壳小区',communityName:'观山名筑北区',district:'滨湖区',block:'太湖新城',firstTime:'2026-07-09 01:02',lastTime:'2026-12-01 09:30',masterCommunityId:'MC-BK-4120022661307956',masterCommunityName:'观山名筑北区',indexAnalyses:WUXI_LAYOUT_ANALYSES,history:[{time:'2026-12-01 09:30',content:'户型指数分析同步完成（截图内容演示）。'}]},
+                {id:'4120022661307956',recordType:'community',sourceName:'贝壳小区',communityName:'观山名筑北区',district:'滨湖区',block:'太湖新城',firstTime:'2026-07-09 01:02',lastTime:'2026-12-01 09:30',masterCommunityId:'MC-BK-4120022661307956',masterCommunityName:'观山名筑北区',history:[{time:'2026-12-01 09:30',content:'户型资料同步完成。'}]},
                 { id:'147014', recordType:'community', sourceName:'贝壳小区', communityName:'滨江新村', district:'镜湖区', block:'八佰伴', avgPrice:'11606元/㎡', onSaleCount:'7套', newListedCount:'--', firstTime:'2026-02-17 12:00:12', lastTime:'2026-09-01 10:45', alias:'--', address:'镜湖区滨江路', buildYear:'1998年', developer:'--', propertyCompany:'无物业管理服务', masterCommunityId:'MC-WH-147014', masterCommunityName:'滨江新村', relationType:'贝壳小区初始化', relationUpdatedAt:'2026-02-17 12:00:12', history:[{time:'2026-06-08 01:03:14',content:'贝壳小区同步挂牌均价与在售套数。'},{time:'2026-02-17 12:00:12',content:'贝壳小区初始化主小区 MC-WH-147014。'}]},
                 { id:'147013', recordType:'community', sourceName:'贝壳小区', communityName:'金都花园南区', district:'南陵县', block:'南陵县', avgPrice:'5020元/㎡', onSaleCount:'1套', newListedCount:'--', firstTime:'2026-02-17 08:00:24', lastTime:'2026-09-01 10:50', alias:'金都花园南区', address:'南陵县籍山大道', buildYear:'2008年', developer:'--', propertyCompany:'高地物业', masterCommunityId:'MC-WH-147013', masterCommunityName:'金都花园南区', relationType:'贝壳小区初始化', relationUpdatedAt:'2026-02-17 08:00:24', history:[{time:'2026-06-08 01:03:14',content:'贝壳小区完成日更。'},{time:'2026-02-17 08:00:24',content:'来源小区初始化主小区 MC-WH-147013。'}]},
                 { id:'147008', recordType:'community', sourceName:'贝壳小区', communityName:'通扬新村', district:'梁溪区', block:'清名桥', avgPrice:'14464元/㎡', onSaleCount:'33套', newListedCount:'--', firstTime:'2026-02-06 00:00:31', lastTime:'2026-09-01 10:55', alias:'通扬新村小区', address:'通扬南路', buildYear:'1996年', developer:'--', propertyCompany:'--', masterCommunityId:'MC-WX-147008', masterCommunityName:'通扬新村', relationType:'贝壳小区初始化', relationUpdatedAt:'2026-02-06 00:00:31', history:[{time:'2026-06-08 01:03:14',content:'在售套数同步为 33 套。'},{time:'2026-02-06 00:00:31',content:'来源小区初始化主小区 MC-WX-147008。'}]},
@@ -4037,7 +3988,6 @@ const housingDataApp = createApp({
                 { id:'BK-P-9813', recordType:'project', sourceName:'贝壳楼盘', city:'南京市', projectName:'华曦府', alias:'--', propertyType:'住宅', longitude:'118.954712', latitude:'32.108331', referenceAvgPrice:'32,000元/㎡', referenceTotalPrice:'265万起', district:'栖霞区', block:'仙林', address:'仙林大道与经天路交汇处', status:'在售', firstTime:'2026-06-04 08:22:10', lastTime:'2026-08-10 08:36:20', openingTime:'2026-06-10', salePhone:'--', history:[{time:'2026-08-10 08:36:20',content:'贝壳来源楼盘完成日更。'},{time:'2026-06-04 08:22:10',content:'贝壳来源楼盘首次进入平台。'}]}
             ],
             accessTransactionData:[
-                ...RECENT_TRANSACTION_DEMOS,
                 { id:'T-1001', recordType:'transaction', sourceName:'好好选房成交', cityName:'南京市',communityName:'世茂外滩新城', dealDate:'2026-06-06', dealPrice:'368万', area:'120㎡', layout:'3室2厅', unitPrice:'30667元/㎡', district:'鼓楼区', block:'江东门', firstTime:'2026-06-07 22:03:06', lastTime:'2026-06-07 22:03:06', history:[{time:'2026-06-07 22:03:06',content:'成交样本同步入库。'}]}
             ],
             accessMarketData:[
@@ -4216,7 +4166,7 @@ const housingDataApp = createApp({
                     {id:'DEAL-DEMO-235792',sourceDealId:'365-WX-D-235792',sourceCommunityId:'365-WX-C-884217',matchedName:'观山名筑北区',date:'2026-03-30',layout:'2室2厅',area:'89.75㎡',floor:'中楼层',listingPrice:'158万元',totalPrice:'146.5万元',unitPrice:'16,323元/㎡',source:'365成交',dedupe:'已去重',version:'V1.0',relationPath:'主小区“观山名筑北区” → 已挂接365小区“观山名筑北区” → 365成交'}
                 ]
             },
-            communityLayoutRoomFilter:'全部', communityLayoutDetail:null,layoutIndexReturn:null, communityMarketReturn:null,communityLayoutIndexSelections:{},
+            communityLayoutRoomFilter:'全部', communityLayoutDetail:null, communityMarketReturn:null,
             factKeyword:'', factGroup:'全部', fieldPanelOpen:false, selectedFact:null, correctionDialog:null, correctionReason:'',
             mergeStep:1, mergeSourceCommunity:null, mergeBaseCommunity:null, mergeKeyword:'', mergeFieldRows:[], mergeReason:'', mergeConfirmed:false,
             communityMergeSteps:[{id:1,name:'选择保留的基准主小区'},{id:2,name:'核对关系与事实字段'},{id:3,name:'确认合并'}],
@@ -4261,11 +4211,10 @@ const housingDataApp = createApp({
             assetStrategyCategories:['全部','数据加工'],
             qualityStrategies:[
                 {"id": "DATA-COMMUNITY-REPRICE-6M", "option": "主小区近半年调价房源统计", "name": "主小区近半年调价房源统计", "assetCategory": "数据加工", "targetObject": "主小区", "targetResult": "降价房源数（近半年）、涨价房源数（近半年）", "field": "降价房源数（近半年）、涨价房源数（近半年）", "inputs": "来源对象－房源－房源动态明细；房源及来源小区有效归属关系", "version": "待发布", "sources": "全站", "status": "待发布", "feedbackMode": "无", "needsLearning": false, "updatedAt": "2026-12-04 16:00", "summary": "全站直接统计近半年涨降价房源数，结果带实际数据月份，不沿用原来源采用。", "url": "https://ax047hrq4li.feishu.cn/docx/X64Fdm1wFomUuJxVfKhcEv7Lnth"},
-                {"id": "DATA-COMMUNITY-MARKET-XA", "option": "主小区市场行情生产（西安）", "name": "主小区市场行情生产（西安）", "assetCategory": "数据加工", "targetObject": "主小区", "targetResult": "成交量（月）、看房量（月）、有带看房源量（月）、新增挂牌（月）、挂牌率（近一年）、换手率（近一年）", "field": "成交量（月）、看房量（月）、有带看房源量（月）、新增挂牌（月）、挂牌率（近一年）、换手率（近一年）", "inputs": "来源房源近期带看次数、挂牌时间；365及贝壳成交；有效来源关系", "version": "待发布", "sources": "西安", "status": "待发布", "feedbackMode": "无", "needsLearning": false, "updatedAt": "2026-12-04 16:00", "summary": "西安六项行情直接生产，结果带实际数据月份；其他城市对应字段维持原方式。", "url": "https://ax047hrq4li.feishu.cn/docx/Bwu1d53nBo6Ddix8cnncuj8bnuh"},
+                {"id": "DATA-COMMUNITY-MARKET-XA", "option": "主小区市场行情生产（西安）", "name": "主小区市场行情生产（西安）", "assetCategory": "数据加工", "targetObject": "主小区", "targetResult": "成交量（月）、看房量（月）、有带看房源量（月）、新增挂牌（月）、挂牌率（近一年）、换手率（近一年）", "field": "成交量（月）、看房量（月）、有带看房源量（月）、新增挂牌（月）、挂牌率（近一年）、换手率（近一年）", "inputs": "来源房源近期带看次数、挂牌时间；365成交；有效来源关系", "version": "待发布", "sources": "西安", "status": "待发布", "feedbackMode": "无", "needsLearning": false, "updatedAt": "2026-12-04 16:00", "summary": "西安六项行情直接生产，结果带实际数据月份；其他城市对应字段维持原方式。", "url": "https://ax047hrq4li.feishu.cn/docx/Bwu1d53nBo6Ddix8cnncuj8bnuh"},
                 {"id": "DATA-COMMUNITY-MARKET", "option": "主小区市场行情生产", "name": "主小区市场行情生产", "assetCategory": "数据加工", "targetObject": "主小区", "targetResult": "挂牌均价（月）、成交均价（月）、成交量（月）、看房人数（月）、成交周期（月）、看房量（月）、新增挂牌（月）", "field": "挂牌均价（月）、成交均价（月）、成交量（月）、看房人数（月）、成交周期（月）、看房量（月）、新增挂牌（月）", "inputs": "有效挂接贝壳来源小区的原始指标及各自数据时间", "version": "当前生产版本", "sources": "贝壳小区；按城市及字段适用范围", "status": "启用", "feedbackMode": "无", "needsLearning": false, "updatedAt": "2026-12-04 16:00", "summary": "其他城市沿用七项；西安继续负责挂牌均价、成交均价、看房人数及成交周期。", "url": "https://ax047hrq4li.feishu.cn/docx/Udz8d3z3goxDLExNFzEctoWmnJd"},
 
                 {id:'DATA-HOUSE-REPRICE-6M',option:'DATA-HOUSE-REPRICE-6M 近半年调价次数统计',name:'近半年调价次数统计',assetCategory:'数据加工',targetObject:'房源',targetResult:'近半年调价次数',field:'近半年调价次数',inputs:'来源对象－房源－房源动态明细',version:'V1.0',sources:'全部来源',status:'启用',feedbackMode:'无',needsLearning:false,summary:'统计近6个自然月涨价、降价动态次数。',rule:'窗口(T-6个自然月,T]，遇无对应日取目标月末；涨价、降价按清理空白标点后的内容去重。有效动态无调价输出0，空明细或整段无法解析为空。仅上架或疑似下架生产，下架保留最后结果，恢复后重算。动态变化实时更新，未变化每7天刷新。'},
-                {id:'DATA-COMMUNITY-LAYOUT-INDEX',option:'主小区户型指数分析',name:'主小区户型指数分析',assetCategory:'数据加工',targetObject:'主小区',targetResult:'户型指数分析',field:'户型指数分析',inputs:'来源对象－小区－居室分组分析、主小区与来源小区有效关系',version:'V1.0',sources:'贝壳小区',status:'启用',feedbackMode:'无',needsLearning:false,summary:'根据有效挂接贝壳来源小区的分析，形成主小区二室、三室、四室等居室分组分析，复用现有户型管理页面。',rule:'按主小区与来源小区有效关系、来源明确的居室数对应分组，不依赖具体户型图或来源户型标识。同组只展示一处分析，无图仍展示。多来源分别保留，单份直展、多份切换，不因指数差异停止输出。更新或失效仅影响对应来源和居室分组。范围不明或无有效内容仅排除该份。',noResult:'仅当全部来源分析均无有效内容、范围不明或对应关系无效时不形成结果；单条无效不影响其他有效分析。'},
 
                 {id:'DATA-HOUSE-ONLY-HOME',option:'房源唯一住房识别',name:'房源唯一住房识别',assetCategory:'数据加工',targetObject:'房源',targetResult:'是否唯一',field:'是否唯一',inputs:'税费相关、房源标题、房源描述',version:'V1.0',sources:'来源房源',status:'启用',feedbackMode:'无',needsLearning:false,summary:"从税费相关字段及房源文本中识别该房源是否属于业主唯一住房。"},
                 {id:'DATA-HOUSE-LISTING-STATUS',option:'DATA-HOUSE-LISTING-STATUS 挂牌状态生产',name:'挂牌状态生产',assetCategory:'数据加工',targetObject:'房源',targetResult:'上架 / 下架 / 疑似下架',field:'挂牌状态',inputs:'来源平台、来源对象－房源－记录状态、来源对象－房源－最近更新时间',version:'V1.0',sources:'全部来源房源',status:'启用',feedbackMode:'无',needsLearning:false,summary:'非贝壳来源采用记录状态；贝壳上架房源按30个自然日判断是否疑似下架。',rule:'非贝壳来源直接使用来源对象－房源－记录状态。贝壳来源记录为下架时输出“下架”；记录为上架且最近更新时间距计算日超过30个自然日时输出“疑似下架”，否则输出“上架”。计算日为每日任务的实际执行日期，具体执行时点由技术确定。疑似下架每日检测，来源重新更新且仍为上架时恢复“上架”。'},
@@ -4276,11 +4225,11 @@ const housingDataApp = createApp({
                 {id:'DATA-HOUSE-LAYOUT-STRUCTURE',option:'DATA-HOUSE-LAYOUT-STRUCTURE 户型结构识别',name:'户型结构识别',assetCategory:'数据加工',targetObject:'房源',targetResult:'标准户型结构',field:'户型结构',inputs:'来源户型结构、标题、描述和户型材料',version:'V1.0',sources:'全部来源',status:'启用',feedbackMode:'无',needsLearning:false,summary:'识别房源的标准户型结构。',rule:'先校验来源结构化值，无效时再使用文本或户型材料；多个互斥结果时输出为空。'},
                 {id:'DATA-HOUSE-ELEVATOR',option:'DATA-HOUSE-ELEVATOR 电梯识别',name:'电梯识别',assetCategory:'数据加工',targetObject:'房源',targetResult:'有电梯 / 无电梯 / 未知',field:'电梯',inputs:'来源房源电梯字段、房源标题、房源描述',version:'V1.2',sources:'全部来源',status:'启用',feedbackMode:'无',needsLearning:false,summary:'从来源房源字段及文本中识别房源是否有电梯。',rule:'来源房源电梯字段可识别时直接输出“有电梯”或“无电梯”；字段无结论时综合判断标题和描述。明确肯定且无否定证据时输出“有电梯”，明确否定且无肯定证据时输出“无电梯”；证据冲突、只有未来或可能表述、没有可靠结论时输出“未知”。'},
                 {id:'DATA-HOUSE-REPRICE-3M',option:'DATA-HOUSE-REPRICE-3M 近3个月调价次数统计',name:'近3个月调价次数统计',assetCategory:'数据加工',targetObject:'房源',targetResult:'近3个月调价次数',field:'近3个月调价次数',inputs:'来源对象－房源－房源动态明细',version:'V1.1',sources:'全部来源',status:'启用',feedbackMode:'无',needsLearning:false,summary:'从房源动态明细中统计计算日近 3 个自然月内的涨价、降价次数。',rule:'解析动态日期和类型，只统计窗口内的涨价、降价动态；窗口不含 T-3个自然月当日，包含计算日 T。明细有效但无调价时输出 0，明细为空或整段无法解析时输出“-”。房源动态明细新增或变化时实时更新，明细未变化的房源按每 7 天周期刷新。'},
-                {id:'DATA-HOUSE-PROPERTY',option:'DATA-HOUSE-PROPERTY 物业类型归一',name:'物业类型归一',assetCategory:'数据加工',targetObject:'房源',targetResult:'标准物业类型',field:'物业类型',inputs:'来源物业类型原值、来源平台与业务枚举字典',version:'V1.2',sources:'贝壳/365/巧房/辉达',status:'启用',feedbackMode:'无',needsLearning:false,summary:'将多来源物业类型归并为住宅、公寓、别墅、商铺等业务大类。',rule:'按照来源原值映射到业务大类；未命中枚举时输出为空，不直接保留原值。'},
+                {id:'DATA-HOUSE-PROPERTY',option:'DATA-HOUSE-PROPERTY 物业类型标准化',name:'物业类型标准化',assetCategory:'数据加工',targetObject:'房源',targetResult:'标准物业类型',field:'物业类型',inputs:'来源物业类型原值、来源平台与业务枚举字典',version:'V1.2',sources:'贝壳/365/巧房/辉达/安居客',status:'启用',feedbackMode:'无',needsLearning:false,summary:'将多来源物业类型归并为住宅、公寓、别墅、商铺等业务大类。',rule:'按照来源原值映射到业务大类；未命中枚举时输出为空，不直接保留原值。'},
                 {id:'DECOR-EXT-1.3',option:'DECOR-EXT-1.3 装修情况识别',name:'装修情况识别',assetCategory:'数据加工',targetObject:'房源',targetResult:'装修情况',field:'装修情况',inputs:'来源装修字段、房源标题、描述、房源特色与来源房源图片',version:'V1.3',sources:'贝壳/365/巧房',status:'启用',feedbackMode:'字段纠偏',needsLearning:true,summary:'识别装修情况并映射为毛坯、简装、精装、豪华装。',rule:'本方案始终负责最终输出；来源装修字段能唯一映射时输出标准值，否则继续判断标题、描述和房源特色，文本不足或冲突时再分析图片；相同材料未形成结果时不重复执行。'},
                 {id:'BUILDYEAR-EXT-1.0',option:'BUILDYEAR-EXT-1.0 建成年代生产',name:'建成年代生产',assetCategory:'数据加工',targetObject:'房源',targetResult:'建成年代',field:'建成年代',inputs:'来源房源建成年代、来源房源所属来源小区建成年代',version:'V1.1',sources:'全部来源',status:'启用',feedbackMode:'无',needsLearning:false,summary:'清洗来源建成年代；来源房源未提供时，使用其所属来源小区建成年代补充。',rule:'来源房源建成年代有值时只清洗该值；为空时再清洗其所属来源小区建成年代。提取 1900 年至计算年份之间的唯一四位年份；房源值非空但清洗失败或冲突时不回退来源小区，也不使用主小区、标题或描述。'},
                 {id:'HOUSE-FEATURE-EXT-1.0',option:'HOUSE-FEATURE-EXT-1.0 户型特点加工',name:'户型特点加工',assetCategory:'数据加工',targetObject:'房源',targetResult:'户型特点',field:'户型特点',inputs:'房源标题、描述、房源特色与来源房源图片',version:'V1.0',sources:'全部来源',status:'启用',feedbackMode:'字段纠偏',needsLearning:true,summary:'识别全明格局、全南户型、南北通透等固定户型特点。',rule:'逐项识别明确文本或合格来源图片中的固定户型特点并保留依据；营销泛词不进入事实，证据不足时输出为空。'},
-                {id:'RECENT-DEAL-1.0',option:'RECENT-DEAL-1.0 最近成交明细生产',name:'最近成交明细生产',assetCategory:'数据加工',targetObject:'主小区',targetResult:'最近 0 至 10 条有效成交明细',field:'最近成交明细',inputs:'来源成交记录、来源小区、已确认主小区关系',version:'V1.1',sources:'365成交、贝壳成交',status:'启用',feedbackMode:'无',needsLearning:false,changeRecords:[["2026-12-04", "记录来源小区ID接口待核实项：若可获取有效ID，则通过既有来源小区与主小区挂接关系归集成交；确认前保持现行名称匹配规则。"], ["2026-12-03", "增加无有效365成交时的贝壳替补，明确365优先、不混合补足，以及缺价记录和来源切换处理。"]],summary:'365有效成交优先，无可用365时按挂接贝壳小区名精确匹配成交并整组替补。',rule:'主小区名称和已挂接来源小区名称作为成交归属候选；仅名称完全匹配的成交可归属，能归属多个主小区时不进入结果。统一字段格式后按来源及来源成交 ID 去重，按成交日期倒序取最近 0 至 10 条；不足 10 条时按实际数量输出。'},
+                {id:'RECENT-DEAL-1.0',option:'RECENT-DEAL-1.0 最近成交明细生产',name:'最近成交明细生产',assetCategory:'数据加工',targetObject:'主小区',targetResult:'最近0至10条有效成交明细',field:'最近成交明细',inputs:'365成交、主小区及来源小区有效关系',version:'当前生产版本',sources:'365成交',status:'启用',feedbackMode:'无',needsLearning:false,summary:'同城名称精确匹配365成交，按有效归属关系形成最近0至10条明细。'},
                 {id:'DATA-COMMUNITY-ALIAS',option:'主小区别名生产',name:'主小区别名生产',assetCategory:'数据加工',targetObject:'主小区',targetResult:'小区别名文本、结构化别名列表',field:'小区别名',inputs:'当前有效挂接来源小区的小区名称、小区别名；主小区当前标准名称',version:'V3.0',sources:'全部来源小区',status:'启用',updatedAt:'2026-10-12 10:00',feedbackMode:'无',needsLearning:false,summary:'自动汇总当前主小区下全部有效挂接来源的名称和别名，剔除主小区标准名称并去重。',rule:'读取当前全部有效挂接来源的小区名称和小区别名，拆分、标准化、去空、去重，并剔除与主小区当前标准名称相同的名称。按稳定顺序形成小区别名文本和结构化列表；不读取别名集合的纳入状态，也不允许在挂接或合并审核中取消纳入。',noResult:'没有符合条件的来源名称或别名时，生产结果为空。'},
                 {id:'DATA-COMMUNITY-LAYOUT',option:'主小区户型聚合',name:'主小区户型聚合',assetCategory:'数据加工',targetObject:'主小区户型',targetResult:'户室结构、标称建筑面积、朝向、户型图、贝壳户型采集挂牌总价区间（万元）、当前在售房源数、房源面积区间、平台挂牌总价区间（万元）',field:'主小区户型',inputs:'有效贝壳来源小区、贝壳来源户型、户型图、来源挂牌总价区间、贝壳房源及对象关系',version:'V1.0',sources:'贝壳小区、贝壳房源',status:'启用',feedbackMode:'无',needsLearning:false,summary:'按具体贝壳来源户型和户型图形成主小区户型，并展示采集价格与关联房源计算价格。',rule:'相同来源户型标识或完全一致户型图片去重；图片不同形成不同户型。贝壳户型采集挂牌总价区间直接保留；平台挂牌总价区间只统计挂牌状态为上架且关系有效的贝壳房源。两个区间并列展示，不生成对比结果。'},
             ],
@@ -4508,6 +4457,8 @@ const housingDataApp = createApp({
 	        activeQualityLogic(){
 	            const item=this.activeQualityStrategy;
                 if(item.id==='DATA-HOUSE-ONLY-HOME') return UNIQUE_HOUSING_RULE_SECTIONS;
+                if(item.id==='DATA-HOUSE-PROPERTY') return PROPERTY_RULE_SECTIONS;
+                if(item.id==='RECENT-DEAL-1.0') return RECENT_DEAL_RULE_SECTIONS;
                 if(item.id==='DATA-COMMUNITY-MARKET-XA') return XIAN_MARKET_RULE_SECTIONS;
                 if(item.id==='DATA-COMMUNITY-REPRICE-6M') return COMMUNITY_REPRICE_RULE_SECTIONS;
                 if(item.id==='DATA-COMMUNITY-MARKET') return ORIGINAL_MARKET_RULE_SECTIONS;
@@ -4517,12 +4468,11 @@ const housingDataApp = createApp({
 	                'DECOR-EXT-1.3':'来源装修字段为空或无效，且标题、描述、房源特色或来源图片相对上次识别发生变化；相同材料已识别且仍无结果时不重复执行。',
                 'BUILDYEAR-EXT-1.0':'来源房源建成年代新增或变化；来源房源建成年代为空时，其所属来源小区建成年代新增或变化。',
 		                'HOUSE-FEATURE-EXT-1.0':'房源标题、描述、房源特色或来源图片新增、变化，或方案版本明确纳入重跑。',
-		                'RECENT-DEAL-1.0':'任一路成交新增、更新、撤回或主小区名称、来源小区名称和挂接关系变化时，重算变化前后受影响主小区；有效365恢复后切回，365全失效后重新评估贝壳替补。',
+		                'RECENT-DEAL-1.0':'按同城名称精确匹配365成交，验证唯一归属并去重后，按成交日期倒序取最多10条。',
                 'DATA-COMMUNITY-ALIAS':'来源小区名称或别名、有效挂接关系、主小区标准名称新增或变化；主小区合并后重算受影响主小区。',
                 'DATA-HOUSE-LISTING-STATUS':'来源平台、来源对象－房源－记录状态或来源对象－房源－最近更新时间变化；贝壳上架和疑似下架每日检测。',
                 'DATA-HOUSE-LISTING-TIME':'挂牌状态为上架或疑似下架时，来源挂牌时间或房源动态明细新增、变化、清空后重算；下架期间停止更新，恢复后重算。',
                 'DATA-COMMUNITY-LAYOUT':'贝壳来源户型、户型图、关联房源属性或主小区及户型关系新增、变化。',
-                'DATA-COMMUNITY-LAYOUT-INDEX':'来源分析内容或居室范围变化、主小区与来源小区挂接关系变化时，更新受影响来源及居室分组。单份失效不影响其他份；图片、户型图数量、具体户型关系及挂牌指标变化不触发分析更新。'
 	            };
 	            const methods={
 	                'CITY-NORM-1.0':'按来源城市码、城市文本和特殊区域映射表，统一转换为中文标准城市。',
@@ -4530,7 +4480,7 @@ const housingDataApp = createApp({
 	                'DECOR-EXT-1.3':'先判断标题、描述和房源特色；文本证据充分时直接形成结果，不读取图片。文本不足或冲突时再分析来源图片，合格图片可独立形成装修等级；“拎包入住”等居住便利描述不作为装修等级。',
                 'BUILDYEAR-EXT-1.0':'先清洗来源房源建成年代；仅当该值为空时，再清洗其所属来源小区建成年代。提取 1900 年至计算年份之间的唯一四位年份；房源值非空但无效或冲突时不回退，也不使用主小区、标题或描述。',
 		                'HOUSE-FEATURE-EXT-1.0':'逐项识别明确文本或合格来源图片中的全明格局、全南户型、南北通透、带院子和带露台等固定标签，并保留对应依据；营销泛词不作为户型事实。',
-	                'RECENT-DEAL-1.0':'优先同城365有效成交，名称候选为主小区名及全部已挂接来源小区名；无有效365时，只按有效挂接贝壳来源小区名称精确匹配贝壳成交并整组替补。不混合补足10条。归属多个主小区时排除；日期有效且有来源成交ID即可保留缺价记录，挂牌价不得替代成交价。按来源与成交ID去重、日期倒序取最多10条。',
+	                'RECENT-DEAL-1.0':'按同城名称精确匹配365成交，验证唯一归属并去重后，按成交日期倒序取最多10条。',
                 'DATA-COMMUNITY-ALIAS':'汇总当前主小区下全部有效挂接来源的小区名称和别名；剔除主小区当前标准名称，按既有口径标准化、去重并稳定排序。审核页只在小区名称下方展示别名，不提供纳入裁决。',
 		                'DATA-HOUSE-LISTING-STATUS':'非贝壳来源直接采用来源对象－房源－记录状态；贝壳来源记录为下架时输出下架，记录为上架时按最近更新时间与每日任务执行日期的自然日差值判断上架或疑似下架。',
                 'DATA-HOUSE-LISTING-TIME':'来源挂牌时间可解析时优先采用；无有效来源值时，从房源动态明细取最新一条明确挂牌事件的时间。调价、带看、下架、挂牌价及平台首次接入时间不参与提取；保留日期或日期时间的实际精度。',
@@ -4931,31 +4881,17 @@ const housingDataApp = createApp({
         activeSourceRelations(){return this.communitySourceRelations.filter(item=>item.masterId===this.activeItem?.id)},
         communityTransactions(){
             if(!this.activeItem)return [];
-            const master=this.activeItem;
-            const masters=[...this.communities,...this.legacyCommunities].filter((item,index,rows)=>!item.mergedInto&&rows.findIndex(row=>row.id===item.id)===index);
-            const namesFor=(item,isBeike)=>[...new Set([...(isBeike?[]:[item.name]),...this.communitySourceRelations.filter(relation=>relation.masterId===item.id&&relation.relation==='已挂接'&&(!isBeike||relation.source==='贝壳小区')).map(relation=>relation.name)].filter(Boolean))];
-            const original=(this.communityTransactionSamples[master.name] || []).map(row=>({...row,id:row.sourceDealId || row.id,sourceName:'好好选房成交',communityName:row.matchedName,cityName:master.city,dealDate:row.date,dealPrice:row.totalPrice,unitPrice:row.unitPrice,area:row.area,layout:row.layout,floor:row.floor}));
-            const all=[...this.accessTransactionData,...original];
-            const select=isBeike=>{const names=namesFor(master,isBeike),deduped=new Map();
-                all.filter(row=>(isBeike?row.sourceName==='贝壳成交':['好好选房成交','365成交'].includes(row.sourceName))&&row.id&&(row.cityName===master.city || (!row.cityName&&!isBeike&&original.includes(row)))&&names.includes(row.communityName)&&parseBusinessDate(row.dealDate)).forEach(row=>{
-                    const matches=masters.filter(item=>item.city===master.city&&namesFor(item,isBeike).includes(row.communityName));if(matches.length!==1)return;
-                    const key=(isBeike?'贝壳成交':'365成交')+'|'+row.id;if(!deduped.has(key))deduped.set(key,row);
-                });return [...deduped.values()].sort((a,b)=>b.dealDate.localeCompare(a.dealDate)||a.id.localeCompare(b.id));};
-            const primary=select(false),fallback=primary.length===0,rows=primary.length?primary:select(true);
-            return rows.slice(0,10).map(row=>({id:row.id,sourceDealId:row.id,source:row.sourceName,matchedName:row.communityName,date:row.dealDate,layout:row.layout,area:row.area==null?'':(typeof row.area==='number'?row.area+'㎡':String(row.area)),floor:row.floor,totalPrice:row.dealPrice==null?'':(typeof row.dealPrice==='number'?row.dealPrice+'万元':String(row.dealPrice)),unitPrice:row.unitPrice==null?'':(typeof row.unitPrice==='number'?row.unitPrice+'元/㎡':String(row.unitPrice)),isFallback:fallback,relationPath:master.name+' → '+row.communityName+' → '+row.sourceName,version:'V1.1'}));
+            const master=this.activeItem,masters=[...this.communities,...this.legacyCommunities].filter((item,index,rows)=>!item.mergedInto&&rows.findIndex(row=>row.id===item.id)===index);
+            const namesFor=item=>[...new Set([item.name,...this.communitySourceRelations.filter(r=>r.masterId===item.id&&r.relation==='已挂接').map(r=>r.name)].filter(Boolean))];
+            const original=(this.communityTransactionSamples[master.name]||[]).map(row=>({...row,id:row.sourceDealId||row.id,sourceName:'好好选房成交',communityName:row.matchedName,cityName:master.city,dealDate:row.date,dealPrice:row.totalPrice}));
+            const seen=new Map();[...this.accessTransactionData,...original].filter(row=>['好好选房成交','365成交'].includes(row.sourceName)&&row.id&&row.cityName===master.city&&namesFor(master).includes(row.communityName)&&parseBusinessDate(row.dealDate)).forEach(row=>{if(masters.filter(m=>m.city===master.city&&namesFor(m).includes(row.communityName)).length===1&&!seen.has(row.id))seen.set(row.id,row)});
+            return [...seen.values()].sort((a,b)=>b.dealDate.localeCompare(a.dealDate)||a.id.localeCompare(b.id)).slice(0,10).map(row=>({id:row.id,sourceDealId:row.id,source:row.sourceName,matchedName:row.communityName,date:row.dealDate,layout:row.layout,area:row.area==null?'':(typeof row.area==='number'?row.area+'㎡':String(row.area)),floor:row.floor,totalPrice:row.dealPrice==null?'':(typeof row.dealPrice==='number'?row.dealPrice+'万元':String(row.dealPrice)),unitPrice:row.unitPrice==null?'':(typeof row.unitPrice==='number'?row.unitPrice+'元/㎡':String(row.unitPrice)),relationPath:master.name+' → '+row.communityName+' → '+row.sourceName,version:'当前生产版本'}));
         },
         activeCommunityLayouts(){
             const rows=COMMUNITY_LAYOUTS[this.activeItem?.id] || [];
             return [...rows].sort((a,b)=>(a.rooms-b.rooms)||(a.areaValue-b.areaValue))
         },
-        communityLayoutGroups(){
-            const layouts=this.activeCommunityLayouts;
-            const relationIds=new Set(this.activeSourceRelations.filter(item=>item.source==='贝壳小区' && item.relation==='已挂接').map(item=>item.id));
-            const sources=this.accessCommunityData.filter(item=>item.recordType==='community' && item.sourceName==='贝壳小区' && relationIds.has(item.id));
-            const entries=sources.flatMap(source=>(source.indexAnalyses || []).filter(analysis=>Number.isInteger(analysis.rooms) && analysis.rooms>0).map(analysis=>({key:source.id+'|'+analysis.rooms,sourceCommunityId:source.id,sourceCommunityName:source.communityName,analysis})));
-            const rooms=[...new Set([...layouts.map(item=>item.rooms),...entries.map(item=>item.analysis.rooms)])].sort((a,b)=>a-b);
-            return rooms.map(room=>({rooms:room,layouts:layouts.filter(item=>item.rooms===room),entries:entries.filter(item=>item.analysis.rooms===room)}));
-        },
+        communityLayoutGroups(){return [...new Set(this.activeCommunityLayouts.map(row=>row.rooms))].sort((a,b)=>a-b).map(rooms=>({rooms,layouts:this.activeCommunityLayouts.filter(row=>row.rooms===rooms)}))},
         filteredCommunityLayoutGroups(){
             if(this.communityLayoutRoomFilter==='全部')return this.communityLayoutGroups;
             if(this.communityLayoutRoomFilter==='五室及以上')return this.communityLayoutGroups.filter(item=>item.rooms>=5);
@@ -5838,8 +5774,6 @@ const housingDataApp = createApp({
 	        openImagePreview(field,index=0){if(!field?.images?.length) return;this.imagePreviewDialog={name:field.name,images:field.images};this.imagePreviewIndex=Math.min(Math.max(index,0),field.images.length-1)},
 	        closeImagePreview(){this.imagePreviewDialog=null;this.imagePreviewIndex=0},
 	        shiftImagePreview(step){if(!this.imagePreviewDialog?.images?.length) return;const count=this.imagePreviewDialog.images.length;this.imagePreviewIndex=(this.imagePreviewIndex+step+count)%count},
-	        openLayoutIndexStrategy(){this.layoutIndexReturn={item:this.activeItem,filter:this.communityLayoutRoomFilter};this.openQualityForStrategy(this.qualityStrategies.find(item=>item.id==='DATA-COMMUNITY-LAYOUT-INDEX'))},
-        returnToLayoutIndex(){const target=this.layoutIndexReturn;if(!target)return;this.openObject(target.item);this.$nextTick(()=>{this.objectDetailTab='layouts';this.communityLayoutRoomFilter=target.filter;this.layoutIndexReturn=null})},
         openCommunityLayoutDetail(layout){this.communityLayoutDetail=layout},
 	        closeCommunityLayoutDetail(){this.communityLayoutDetail=null},
 	        openCommunityLayoutImage(layout){this.openImagePreview({name:`${layout.name} · 户型图`,images:[layout.image]},0)},
@@ -5995,7 +5929,7 @@ const housingDataApp = createApp({
             const schemeIdMap={'主小区近半年调价房源统计':'DATA-COMMUNITY-REPRICE-6M','主小区市场行情生产（西安）':'DATA-COMMUNITY-MARKET-XA','小区成交行情统计':'DATA-COMMUNITY-MARKET','主小区市场行情生产':'DATA-COMMUNITY-MARKET','最近成交明细生产':'RECENT-DEAL-1.0'};
             const strategy=item.productionPlan?{id:schemeIdMap[item.productionPlan] || item.productionPlan,name:item.productionPlan,inputs:item.inputs || `${item.source || '来源小区'} · ${item.name}`,rule:item.method || '按生效生产方案处理输入并形成当前结果',version:item.version || 'V1.0'}:null;
             const evidence=item.evidence?.length?item.evidence:(isRecentTransactionDetail
-                ? [{type:'本次归属依据',value:`实际命中的主小区或来源小区名称：${transactionMatchedNames || '-'}`,state:'方案使用',meta:this.communityTransactions[0]?.isFallback?'365无可用成交，采用贝壳成交替补':'365有效成交优先；不混入贝壳补足条数'}]
+                ? [{type:'本次归属依据',value:`实际命中的主小区或来源小区名称：${transactionMatchedNames || '-'}`,state:'方案使用',meta:'同城365成交；按有效归属关系展示实际条数'}]
                 : [{type:'生产输入',value:hasFactValue(item.value)?item.value:'-',state:hasFactValue(item.value)?'方案使用':'未通过',meta:item.method || (hasFactValue(item.value)?'按生效规则形成结果':'未获得有效输入')}]);
             const field={...item,status:method,sourceType:item.source,sourceFieldLabel:item.name,rawValue:item.value,evidence,transactionRows:isRecentTransactionDetail?this.communityTransactions:null};
             this.factProvenanceDialog={fact:{id:this.activeItem?.id,source:this.activeItem?.name,schemeVersion:strategy?.version || '-',executionVersion:item.productionPlan?(item.version || '当前生产版本'):'来源快照'},field,method,strategy}
@@ -6549,7 +6483,7 @@ const housingDataApp = createApp({
                 house:this.accessHouseSourceOptions,
                 community:this.accessCommunitySourceOptions,
                 project:this.accessProjectSourceOptions,
-                transaction:['全部','好好选房成交','贝壳成交'],
+                transaction:['全部','好好选房成交'],
                 market:['全部','贝壳行情']
             };
             return mapping[tab] || ['全部'];
@@ -7357,7 +7291,6 @@ const housingDataApp = createApp({
         ['_accessOverviewChart'].forEach(key=>{if(this[key]) this[key].destroy()});
     }
 });
-housingDataApp.component('layout-index-analysis',housingDataApp._component.components['layout-index-analysis']);
 window.housingDataVm=housingDataApp.mount('#app');
 </script>
 </body>

@@ -2021,7 +2021,7 @@
         </div>
     </main>
 
-    <transition name="fade"><div v-if="factCorrectionDialog" class="fixed inset-0 z-[70] bg-slate-900/50 flex items-center justify-center p-6" @click.self="closeFactCorrection"><div class="w-[640px] max-w-[96vw] bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden"><div class="px-5 py-4 border-b flex items-center justify-between"><div><h3 class="font-semibold text-slate-900">字段纠偏</h3><div class="mt-1 text-sm text-slate-600">{{factCorrectionDialog.field.name}}</div></div><button @click="closeFactCorrection" class="text-sm text-slate-500 hover:text-slate-800">关闭</button></div><div class="p-5 space-y-4"><div class="grid grid-cols-2 gap-3"><mini-stat label="当前值" :value="formatFactValue(factCorrectionDialog.field.value)"></mini-stat><mini-stat label="取值方式" :value="factValueMethod(factCorrectionDialog.field)"></mini-stat></div><div class="rounded-lg border border-slate-200 bg-slate-50 p-4"><div class="text-sm font-medium text-slate-900">当前依据</div><div class="mt-2 space-y-2 text-sm text-slate-600"><div v-for="e in factCorrectionDialog.field.evidence">{{e.type}}：{{e.value}}（{{e.state}}）</div></div></div><div><div class="text-sm font-medium text-slate-700">修正为</div><div v-if="isFactCorrectionEnum(factCorrectionDialog.field)" class="mt-2 grid grid-cols-2 gap-2"><label v-for="option in factCorrectionEnumOptions(factCorrectionDialog.field)" :key="option.value" class="flex items-center gap-2 rounded-lg border px-3 py-2.5 text-sm cursor-pointer" :class="isFactCorrectionOptionSelected(option.value)?'border-blue-300 bg-blue-50 text-blue-800':'border-slate-200 bg-white text-slate-700 hover:border-slate-300'"><input :type="isFactCorrectionMulti(factCorrectionDialog.field)?'checkbox':'radio'" :name="'fact-correction-'+factCorrectionDialog.field.name" :value="option.value" v-model="factCorrectionValue" @change="handleFactCorrectionOptionChange(option.value)" class="h-4 w-4 accent-blue-600"><span>{{option.label}}</span></label></div><input v-else v-model="factCorrectionValue" class="mt-1 w-full border border-slate-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500" placeholder="请输入正确值"></div><label class="block text-sm text-slate-600">问题与期望<textarea v-model="factCorrectionNote" rows="4" class="mt-1 w-full border border-slate-300 rounded-md px-3 py-2" placeholder="请说明哪里不对，以及希望如何调整"></textarea></label></div><div class="px-5 py-4 bg-slate-50 border-t flex justify-end gap-3"><button @click="closeFactCorrection" class="px-4 py-2 border rounded-md text-sm">取消</button><button @click="saveFactCorrection" :disabled="!factCorrectionNote.trim()" class="px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium disabled:opacity-40">提交</button></div></div></div></transition>
+    <transition name="fade"><div v-if="factCorrectionDialog" class="fixed inset-0 z-[70] bg-slate-900/50 flex items-center justify-center p-6" @click.self="closeFactCorrection"><div class="w-[640px] max-w-[96vw] bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden"><div class="px-5 py-4 border-b flex items-center justify-between"><div><h3 class="font-semibold text-slate-900">字段纠偏</h3><div class="mt-1 text-sm text-slate-600">{{factCorrectionDialog.field.name}}</div></div><button @click="closeFactCorrection" class="text-sm text-slate-500 hover:text-slate-800">关闭</button></div><div class="p-5 space-y-4"><div class="grid grid-cols-2 gap-3"><mini-stat label="当前值" :value="formatFactValue(factCorrectionDialog.field.value)"></mini-stat><mini-stat label="取值方式" :value="factValueMethod(factCorrectionDialog.field)"></mini-stat></div><div class="rounded-lg border border-slate-200 bg-slate-50 p-4"><div class="text-sm font-medium text-slate-900">当前依据</div><div class="mt-2 space-y-2 text-sm text-slate-600"><div v-for="e in factCorrectionDialog.field.evidence">{{e.type}}：{{e.value}}<span v-if="e.state">（{{e.state}}）</span></div></div></div><div><div class="text-sm font-medium text-slate-700">修正为</div><div v-if="isFactCorrectionEnum(factCorrectionDialog.field)" class="mt-2 grid grid-cols-2 gap-2"><label v-for="option in factCorrectionEnumOptions(factCorrectionDialog.field)" :key="option.value" class="flex items-center gap-2 rounded-lg border px-3 py-2.5 text-sm cursor-pointer" :class="isFactCorrectionOptionSelected(option.value)?'border-blue-300 bg-blue-50 text-blue-800':'border-slate-200 bg-white text-slate-700 hover:border-slate-300'"><input :type="isFactCorrectionMulti(factCorrectionDialog.field)?'checkbox':'radio'" :name="'fact-correction-'+factCorrectionDialog.field.name" :value="option.value" v-model="factCorrectionValue" @change="handleFactCorrectionOptionChange(option.value)" class="h-4 w-4 accent-blue-600"><span>{{option.label}}</span></label></div><input v-else v-model="factCorrectionValue" class="mt-1 w-full border border-slate-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500" :placeholder="factCorrectionDefinition(factCorrectionDialog.field).placeholder || '请输入正确值'"></div><label class="block text-sm text-slate-600">问题与期望<textarea v-model="factCorrectionNote" rows="4" class="mt-1 w-full border border-slate-300 rounded-md px-3 py-2" placeholder="请说明哪里不对，以及希望如何调整"></textarea></label></div><div class="px-5 py-4 bg-slate-50 border-t flex justify-end gap-3"><button @click="closeFactCorrection" class="px-4 py-2 border rounded-md text-sm">取消</button><button @click="saveFactCorrection" :disabled="!factCorrectionNote.trim() || (factCorrectionDialog.field.name==='户型' && !String(factCorrectionValue).trim())" class="px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium disabled:opacity-40">提交</button></div></div></div></transition>
 
     <transition name="slide">
         <div v-if="factProvenanceDialog" class="fixed inset-0 z-[70] flex justify-end bg-slate-900/40" @click.self="closeFactProvenance">
@@ -2046,6 +2046,7 @@
                                 <div class="flex flex-wrap items-center gap-x-2 gap-y-1"><span class="text-sm font-medium text-slate-900">{{factProvenanceDialog.strategy?.name || '-'}}</span><span class="text-xs text-slate-500">{{factProvenanceDialog.fact.schemeVersion || '-'}}</span></div>
                                 <button v-if="factProvenanceDialog.strategy" @click="openFactProductionStrategy" class="min-h-10 self-start px-2 text-sm font-medium text-blue-600 hover:text-blue-900 sm:self-center">查看生产方案</button>
                             </div>
+                            <button v-if="factProvenanceDialog.field.layoutInputImages?.length" @click="openImagePreview({name:'本次使用的户型图',images:factProvenanceDialog.field.layoutInputImages})" class="text-sm font-medium text-blue-600">查看户型图</button>
                             <div v-if="!factProvenanceDialog.field.viewingGroups && factEvidenceRows(factProvenanceDialog.field).length" class="overflow-hidden rounded-lg border border-slate-200">
                                 <table class="min-w-full divide-y divide-slate-200">
                                     <thead class="bg-slate-50"><tr><th v-for="h in ['依据','内容']" :key="h" class="px-4 py-3 text-left text-xs font-medium text-slate-500">{{h}}</th></tr></thead>
@@ -3061,6 +3062,21 @@ const viewingPeriodLabel=value=>Number.isInteger(value)&&value>0?`近${value}天
 const viewingFieldText=value=>!viewingCountValid(value?.count)?null:(value.periodDays>0?`${viewingPeriodLabel(value.periodDays)}带看${value.count}次`:`${value.count}次（周期未提供）`);
 const adoptedViewingField=(value,updatedAt)=>({...sourceFact('近期带看次数','动态信息',viewingFieldText(value),updatedAt,value?.rawText || null),recentViewing:value || null});
 
+// Prototype-only results. No OCR service or measured recognition accuracy is claimed.
+const BATHROOM_PLAN_ID='DATA-HOUSE-LAYOUT-BATHROOM';
+const BATHROOM_EXAMPLE_IMAGE='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480"><rect width="640" height="480" fill="#f8fafc"/><text x="32" y="36" font-size="20" fill="#475569">3室2厅2卫 · 原型示意图</text><g stroke="#334155" stroke-width="5" fill="#eef2ff"><rect x="40" y="64" width="170" height="160"/><rect x="210" y="64" width="180" height="160"/><rect x="390" y="64" width="200" height="160"/><rect x="40" y="224" width="280" height="130" fill="#fff7ed"/><rect x="320" y="224" width="270" height="130" fill="#fff7ed"/><rect x="40" y="354" width="170" height="90" fill="#ecfdf5"/><rect x="210" y="354" width="180" height="90" fill="#ecfdf5"/><rect x="390" y="354" width="200" height="90" fill="#f1f5f9"/></g><g font-family="sans-serif" font-size="23" fill="#334155" text-anchor="middle"><text x="125" y="148">卧室1</text><text x="300" y="148">卧室2</text><text x="490" y="148">卧室3</text><text x="180" y="298">客厅</text><text x="455" y="298">餐厅</text><text x="125" y="411">卫生间1</text><text x="300" y="411">卫生间2</text><text x="490" y="411">厨房</text></g></svg>`);
+const bathroomLayoutField=({source,raw,images=[],stage='pending',bathrooms=null,currentKey='v1',resultKey='v1',updatedAt='2026-12-10 10:00'})=>{
+ const existing=sourceFact('户型','户型与建筑',raw,updatedAt);existing.sourceType=source;
+ if(source!=='贝壳房源')return existing;
+ const full=/\d+卫/.test(raw || ''),usable=/^\d+室\d+厅$/.test(raw || '');
+ const valid=usable&&!full&&images.length&&stage==='success'&&Number.isInteger(bathrooms)&&bathrooms>=0&&currentKey===resultKey;
+ const value=valid?raw+bathrooms+'卫':(hasFactValue(raw)?raw:null);
+ const reason=full?'来源已含卫数，保留完整来源户型':!hasFactValue(raw)?'来源户型为空':currentKey!==resultKey?'图片或来源已更新，旧识别结果不生效':valid?'当前户型图卫数已补全':stage==='failed'?'图片无法可靠识别，保留来源户型':!images.length?'未取得户型图，保留来源户型':'待图片解析，先展示来源户型';
+ return {...existing,value,status:'生产方案',strategyId:BATHROOM_PLAN_ID,strategyVersion:'待发布',layoutInputImages:images,rawValue:raw,noValueReason:value?'':'无可用来源户型',evidence:[{type:'来源户型',value:raw || '-'},{type:'当前采用依据',value:reason},...(valid?[{type:'图中卫生间数量',value:bathrooms+'卫'}]:[])]};
+};
+const BATHROOM_LAYOUT_DEMOS={'103129723453':{stage:'pending'},'103147493595':{stage:'failed'},'103141955098':{stage:'success',bathrooms:2}};
+HOUSE_IMAGES['103141955098']['户型图片']=[BATHROOM_EXAMPLE_IMAGE];
+
 const REAL_STANDARD_FACTS = [
     {
         id:'SHF-BK-103129723453',title:'自住精装修 汇文 万达 金鹰 吾悦广场',source:'贝壳房源',sourceHouseId:'103129723453',community:'苏宁睿城银河国际街区',masterCommunityName:'苏宁睿城银河国际街区',communityId:'MC-BK-4120021616624821',district:'建邺区',block:'万达广场',layout:'4室1厅',area:'175.64㎡',price:'899万',priceValue:899,saleStatus:'疑似下架',firstSeen:'2025-06-16 02:02',summary:'线上来源快照字段较完整，装修结论有明确文本依据，户型特点证据不足时不输出',coverage:'94%',issueStatus:'装修情况识别',version:'生产版本 2026-06-22',updatedAt:'2026-06-22 10:06',
@@ -3133,6 +3149,7 @@ const REAL_STANDARD_FACTS = [
 ];
 
 // 当前数据字段以《数据资产字段清单0721》为准；样例无值时保留字段并明确显示“无数据”。
+const BATHROOM_LAYOUT_RULE_SECTIONS = [{"key": "BATHROOM_LAYOUT_RULE_SECTIONS-0", "label": "需求", "blocks": [{"type": "text", "text": "根据当前房源户型图提取卫生间数量，补全贝壳来源户型，例如“3室2厅”补全为“3室2厅2卫”。房源入库时先同步形成来源户型原值结果，图片解析异步完成后更新，原值展示不等待图片解析。"}]}, {"key": "BATHROOM_LAYOUT_RULE_SECTIONS-1", "label": "输入", "blocks": [{"type": "table", "headers": ["输入", "数据位置", "用途"], "rows": [["来源名称及对应来源关系", "业务对象－房源", "确认贝壳来源且输入属于当前房源"], ["户型", "对应来源对象－房源", "立即展示原值并保留原有室、厅数量"], ["户型图片", "对应来源对象－房源", "仅从本房源当前有效户型图提取卫生间数量"]]}]}, {"key": "BATHROOM_LAYOUT_RULE_SECTIONS-2", "label": "输出", "blocks": [{"type": "text", "text": "业务房源“户型”字段当前值，以及实际来源户型、使用的图片、提取卫数和生效依据。卫生间数量是该字段的生产依据，不新增独立资产字段，不回写来源户型或来源图片。"}, {"type": "table", "headers": ["情况", "当前值示例", "采用依据"], "rows": [["入库待解析，来源有“3室2厅”", "3室2厅", "来源户型，等待图片解析"], ["当前图片可靠识别出2个卫生间", "3室2厅2卫", "来源室厅＋当前户型图卫数"], ["无图、模糊、解析失败或无法可靠计数", "3室2厅", "保留来源户型，记录未补全原因"], ["来源本身已有“3室2厅2卫”", "3室2厅2卫", "来源已有完整卫数，不重复追加"], ["来源户型为空", "-", "无可用来源户型，不编造室、厅数"]]}]}, {"key": "BATHROOM_LAYOUT_RULE_SECTIONS-3", "label": "规则", "blocks": [{"type": "ordered", "items": ["**即时结果**：贝壳房源接入、来源户型有值时，在业务房源首次可查看时即展示该原值，不等待图片下载、排队或识别完成。这是本方案内的即时保留分支，取值方式仍为“生产方案”，不是在方案外再执行一次来源采用。非贝壳继续来源采用。", "**补全范围**：仅对来源缺少卫生间数量的户型补全“卫”。保留来源的室、厅数量，不从标题、描述、同小区其他房源或其他户型图猜测卫数。来源已带卫数时保留来源完整值；与图存在疑点只记录依据，不在本期覆盖已有卫数。", "**图中计数**：识别本套房源图上可确认的独立卫生间空间，标注文字与空间识别属于同一空间时只计一次。重复图片不重复计数；复式等分层图只有能确认属于同一套、楼层覆盖完整且无重复时才合并。多版本图冲突、范围不明、图不完整或不能可靠判断时不补全。", "**生效条件**：只有来源室厅信息可用、图片归属有效且卫数可可靠确定，才输出补全值。缺失、失败、冲突均保留当前来源原值并记录原因，不默认“1卫”、不把未识别当“0卫”；来源为空时显示“-”。技术实现及识别方式由技术侧决定。", "**版本一致**：结果必须对应同一房源当前来源户型及当前有效图片。旧图片或旧来源值的迟到识别结果不得覆盖新输入的结果，也不得串用其他房源的识别结果。"]}]}, {"key": "BATHROOM_LAYOUT_RULE_SECTIONS-4", "label": "更新", "blocks": [{"type": "list", "items": ["首次上线：对已有适用贝壳房源初始化当前值、补齐可可靠识别的卫数，不重建历史结果。新房源入库先展示来源值，再异步补全。", "来源户型或有效图片新增、变化、明确撤回时，重新判断并更新当前结果。新来源或图片已使旧推断失效时，立即回到最新来源户型等待补全；旧推断仅留作追溯。", "同一批变化合并处理；仅同步时间变化且实际内容未变时不重复解析。图片读取等技术失败按既有机制重试，不新增人工触发或固定刷新入口。", "当前图片内容未变、既有补全仍有效时，单次读取或重试失败不清空有效结果。明确换图与临时读取失败分别处理。", "贝壳房源“户型”支持字段纠偏，使用自由文本，不设置固定户型格式，建议按“3室2厅2卫”填写。纠偏交互、留痕及人工结果保护沿用平台现有框架；待解析、保留来源值时同样支持纠偏，自动解析或来源更新不得静默覆盖人工结果。非贝壳继续原来源采用。"]}]}];
 const HOUSE_FIELD_CATALOG = [
     ['基本信息',['房源标题','来源房源小区名称','行政区','板块','楼栋信息']],
     ['交易信息',['挂牌状态','挂牌时间','挂牌总价（万元）','挂牌单价（元/㎡）','房屋权属','抵押信息','税费相关']],
@@ -3186,6 +3203,7 @@ const alignHouseFieldsToCatalog = (fact) => {
         '板块':fact.block
     };
     fact.fields=HOUSE_FIELD_CATALOG.flatMap(([group,names])=>names.map(name=>{
+        if(name==='户型'){return bathroomLayoutField({source:fact.source,raw:renamed.get('户型')?.rawValue || fact.layout,images:HOUSE_IMAGES[fact.sourceHouseId]?.['户型图片'] || [],...(BATHROOM_LAYOUT_DEMOS[fact.sourceHouseId] || {})})}
         if(name==='近期带看次数')return adoptedViewingField(fact.source==='贝壳房源'?HOUSE_VIEWING_SAMPLES[fact.sourceHouseId]:null,HOUSE_VIEWING_SAMPLES[fact.sourceHouseId]?'2026-12-08 09:05':fact.updatedAt);
         if(name==='户型评测')return adoptedAssessmentField(fact.source==='贝壳房源'?HOUSE_ASSESSMENT_SAMPLES[fact.sourceHouseId]:null,fact.updatedAt);
         if(name==='近半年调价次数'){const dateText=renamed.get('近3个月调价次数')?.evidence?.find(item=>item.type==='计算日')?.value || String(fact.updatedAt || '2026-12-03').slice(0,10);return halfYearRepricingFact(dynamicText,dateText,fact.updatedAt)}
@@ -3209,8 +3227,9 @@ const alignHouseFieldsToCatalog = (fact) => {
     }))
 };
 REAL_STANDARD_FACTS.forEach(alignHouseFieldsToCatalog);
+REAL_STANDARD_FACTS.forEach(fact=>{fact.sourceLayout=fact.layout;fact.layout=fact.fields.find(x=>x.name==='户型')?.value || fact.layout});
 
-const HOUSE_ASSESSMENT_SOURCE_DEMOS=REAL_STANDARD_FACTS.filter(fact=>HOUSE_ASSESSMENT_SAMPLES[fact.sourceHouseId] || HOUSE_VIEWING_SAMPLES[fact.sourceHouseId]).map(fact=>({id:fact.sourceHouseId,recordType:'house',sourceName:'贝壳房源',title:fact.title,community:fact.community,layout:fact.layout,area:fact.area,price:fact.price,firstTime:fact.firstSeen,lastTime:'2026-12-08 09:05',layoutAssessment:HOUSE_ASSESSMENT_SAMPLES[fact.sourceHouseId],recentViewing:HOUSE_VIEWING_SAMPLES[fact.sourceHouseId],history:[{time:'2026-12-08 09:05',content:'近期带看次数交互示例：保留来源次数、周期及原文。'}]}));
+const HOUSE_ASSESSMENT_SOURCE_DEMOS=REAL_STANDARD_FACTS.filter(fact=>HOUSE_ASSESSMENT_SAMPLES[fact.sourceHouseId] || HOUSE_VIEWING_SAMPLES[fact.sourceHouseId]).map(fact=>({id:fact.sourceHouseId,recordType:'house',sourceName:'贝壳房源',title:fact.title,community:fact.community,layout:fact.sourceLayout || fact.layout,area:fact.area,price:fact.price,firstTime:fact.firstSeen,lastTime:'2026-12-08 09:05',layoutAssessment:HOUSE_ASSESSMENT_SAMPLES[fact.sourceHouseId],recentViewing:HOUSE_VIEWING_SAMPLES[fact.sourceHouseId],history:[{time:'2026-12-08 09:05',content:'近期带看次数交互示例：保留来源次数、周期及原文。'}]}));
 
 
 const REAL_COMMUNITIES = [
@@ -4201,7 +4220,7 @@ const housingDataApp = createApp({
             factKeyword:'', factGroup:'全部', fieldPanelOpen:false, selectedFact:null, correctionDialog:null, correctionReason:'',
             mergeStep:1, mergeSourceCommunity:null, mergeBaseCommunity:null, mergeKeyword:'', mergeFieldRows:[], mergeReason:'', mergeConfirmed:false,
             communityMergeSteps:[{id:1,name:'选择保留的基准主小区'},{id:2,name:'核对关系与事实字段'},{id:3,name:'确认合并'}],
-            factAssetFilters:{source:'全部',houseId:'',title:'',masterCommunityName:'',district:'',block:'',saleStatus:'全部',advisorLinked:'全部',layout:'',areaMin:'',areaMax:'',priceMin:'',priceMax:'',updatedStart:'',updatedEnd:''}, factAssetFiltersDraft:{source:'全部',houseId:'',title:'',masterCommunityName:'',district:'',block:'',saleStatus:'全部',advisorLinked:'全部',layout:'',areaMin:'',areaMax:'',priceMin:'',priceMax:'',updatedStart:'',updatedEnd:''}, factAdvancedFilters:false, activeStandardFact:null, factDetailTab:'facts', factCurrentGroup:'全部', expandedFactField:'', factCorrectionDialog:null, factProvenanceDialog:null, imagePreviewDialog:null, imagePreviewIndex:0, evaluationEvidenceDialog:null, factCorrectionValue:'', factCorrectionNote:'', factFieldDefinitions:{'装修情况':{correctable:true,type:'enum',selectionMode:'single',options:['毛坯','简装','精装','豪华装']},'电梯':{correctable:false,type:'enum',selectionMode:'single',options:['有电梯','无电梯','未知']},'户型特点':{correctable:true,type:'enum',selectionMode:'multiple',options:['带院子','带露台','复式','边户','南北通透','全明']},'建成年代':{correctable:true,type:'text'}}, inferenceFeedbackDialog:null, inferenceFeedbackExpected:'', suggestionDecisionDialog:null, qualityIssueDialog:null, qualitySignalFilters:{strategy:'全部',recordType:'全部'},
+            factAssetFilters:{source:'全部',houseId:'',title:'',masterCommunityName:'',district:'',block:'',saleStatus:'全部',advisorLinked:'全部',layout:'',areaMin:'',areaMax:'',priceMin:'',priceMax:'',updatedStart:'',updatedEnd:''}, factAssetFiltersDraft:{source:'全部',houseId:'',title:'',masterCommunityName:'',district:'',block:'',saleStatus:'全部',advisorLinked:'全部',layout:'',areaMin:'',areaMax:'',priceMin:'',priceMax:'',updatedStart:'',updatedEnd:''}, factAdvancedFilters:false, activeStandardFact:null, factDetailTab:'facts', factCurrentGroup:'全部', expandedFactField:'', factCorrectionDialog:null, factProvenanceDialog:null, imagePreviewDialog:null, imagePreviewIndex:0, evaluationEvidenceDialog:null, factCorrectionValue:'', factCorrectionNote:'', factFieldDefinitions:{'户型':{correctable:true,type:'text',placeholder:'如：3室2厅2卫'},'装修情况':{correctable:true,type:'enum',selectionMode:'single',options:['毛坯','简装','精装','豪华装']},'电梯':{correctable:false,type:'enum',selectionMode:'single',options:['有电梯','无电梯','未知']},'户型特点':{correctable:true,type:'enum',selectionMode:'multiple',options:['带院子','带露台','复式','边户','南北通透','全明']},'建成年代':{correctable:true,type:'text'}}, inferenceFeedbackDialog:null, inferenceFeedbackExpected:'', suggestionDecisionDialog:null, qualityIssueDialog:null, qualitySignalFilters:{strategy:'全部',recordType:'全部'},
             factDetailTabs:[{id:'facts',name:'当前数据'},{id:'relations',name:'来源关系'},{id:'brokers',name:'关联安家顾问'}],
             legacyStandardFacts:[
                 {id:'SHF-NJ-0008821',title:'溪语悦庭 3室2厅 118㎡',source:'贝壳房源',sourceHouseId:'BK-NJ-882190',community:'溪语悦庭',masterCommunityName:'溪语悦庭',communityId:'MC-NJ-10294',district:'建邺区',block:'河西中',layout:'3室2厅2卫',area:'118.20㎡',price:'568万',priceValue:568,saleStatus:'在售',firstSeen:'2026-06-08 09:20',summary:'当前数据覆盖标题、价格、面积、户型、楼层、装修和在售状态等信息',coverage:'96%',issueStatus:'装修情况识别',version:'PROD-20260710.2',updatedAt:'2026-07-10 09:36',fields:[
@@ -4246,6 +4265,7 @@ const housingDataApp = createApp({
                 {"id": "DATA-COMMUNITY-MARKET-XA", "option": "主小区市场行情生产（西安）", "name": "主小区市场行情生产（西安）", "assetCategory": "数据加工", "targetObject": "主小区", "targetResult": "成交量（月）、新增挂牌（月）、挂牌率（近一年）、换手率（近一年）", "field": "成交量（月）、新增挂牌（月）、挂牌率（近一年）、换手率（近一年）", "inputs": "贝壳业务房源挂牌时间及主小区有效关联；365成交及既有归属", "version": "待发布", "sources": "西安", "status": "待发布", "feedbackMode": "无", "needsLearning": false, "updatedAt": "2026-12-04 16:00", "summary": "西安四项周期行情直接生产；仅贝壳房源，挂牌统计不排除下架；365成交路径不变。", "url": "https://ax047hrq4li.feishu.cn/docx/Bwu1d53nBo6Ddix8cnncuj8bnuh"},
                 {"id": "DATA-COMMUNITY-MARKET", "option": "主小区市场行情生产", "name": "主小区市场行情生产", "assetCategory": "数据加工", "targetObject": "主小区", "targetResult": "挂牌均价（月）、成交均价（月）、成交量（月）、看房人数（月）、成交周期（月）、看房量（月）、新增挂牌（月）", "field": "挂牌均价（月）、成交均价（月）、成交量（月）、看房人数（月）、成交周期（月）、看房量（月）、新增挂牌（月）", "inputs": "有效挂接贝壳来源小区的原始指标及各自数据时间", "version": "当前生产版本", "sources": "贝壳小区；按城市及字段适用范围", "status": "启用", "feedbackMode": "无", "needsLearning": false, "updatedAt": "2026-12-04 16:00", "summary": "其他城市沿用七项；西安继续负责挂牌均价、成交均价、看房人数及成交周期。", "url": "https://ax047hrq4li.feishu.cn/docx/Udz8d3z3goxDLExNFzEctoWmnJd"},
 
+                {id:BATHROOM_PLAN_ID,option:'房源户型卫生间数量补全',name:'房源户型卫生间数量补全',assetCategory:'数据加工',targetObject:'房源',targetResult:'户型',field:'户型',inputs:'对应贝壳房源的来源户型、户型图片',version:'待发布',sources:'贝壳房源',status:'待发布',feedbackMode:'字段纠偏',needsLearning:false,summary:'入库立即保留来源户型，可靠识别后补齐卫数；补全准确率要求99%。',url:'https://ax047hrq4li.feishu.cn/docx/Rt3ydicalorNGdxKZwucMmmzngb',updatedAt:'2026-12-10 10:00'},
                 {id:'DATA-HOUSE-REPRICE-6M',option:'DATA-HOUSE-REPRICE-6M 近半年调价次数统计',name:'近半年调价次数统计',assetCategory:'数据加工',targetObject:'房源',targetResult:'近半年调价次数',field:'近半年调价次数',inputs:'对应贝壳来源房源的房源动态明细',version:'V1.0',sources:'贝壳房源',status:'启用',feedbackMode:'无',needsLearning:false,summary:'仅贝壳房源：统计近6个自然月涨价、降价动态次数。',rule:'本期仅贝壳房源执行；其他来源保留既有值及历史，不参与新增计算。窗口(T-6个自然月,T]，遇无对应日取目标月末；涨价、降价按清理空白标点后的内容去重。有效动态无调价输出0，空明细或整段无法解析为空。仅上架或疑似下架生产，下架保留最后结果，恢复后重算。动态变化实时更新，未变化每7天刷新。'},
 
                 {id:'DATA-HOUSE-ONLY-HOME',option:'房源唯一住房识别',name:'房源唯一住房识别',assetCategory:'数据加工',targetObject:'房源',targetResult:'是否唯一',field:'是否唯一',inputs:'税费相关、房源标题、房源描述',version:'V1.0',sources:'来源房源',status:'启用',feedbackMode:'无',needsLearning:false,summary:"从税费相关字段及房源文本中识别该房源是否属于业主唯一住房。"},
@@ -4488,6 +4508,7 @@ const housingDataApp = createApp({
 	        activeQualityStrategy(){return this.qualityStrategies.find(item=>item.option===this.selectedQualityStrategyId) || this.qualityStrategies[0]},
 	        activeQualityLogic(){
 	            const item=this.activeQualityStrategy;
+                if(item.id===BATHROOM_PLAN_ID)return BATHROOM_LAYOUT_RULE_SECTIONS;
                 if(item.id==='DATA-HOUSE-ONLY-HOME') return UNIQUE_HOUSING_RULE_SECTIONS;
                 if(item.id==='DATA-HOUSE-PROPERTY') return PROPERTY_RULE_SECTIONS;
                 if(item.id==='RECENT-DEAL-1.0') return RECENT_DEAL_RULE_SECTIONS;
@@ -6017,6 +6038,8 @@ const housingDataApp = createApp({
 	            const isNullSelection=definition.type==='enum' && (Array.isArray(this.factCorrectionValue)?this.factCorrectionValue.includes('__null__'):this.factCorrectionValue==='__null__');
 	            const value=this.isFactCorrectionMulti(field) ? (isNullSelection ? null : this.factCorrectionValue.join('、')) : (isNullSelection ? null : this.factCorrectionValue.trim());
 	            const note=this.factCorrectionNote.trim();
+	            if(field.name==='户型' && !value){this.toast('请输入正确的户型');return}
+	            const correctionTime=field.name==='户型'?new Date().toLocaleString('sv-SE',{timeZone:'Asia/Shanghai'}).slice(0,16):'2026-07-13 10:20';
 	            if(!note){this.toast('请填写问题与期望');return}
 	            const oldValue=field.value;
 	            const oldStatus=field.status;
@@ -6027,19 +6050,28 @@ const housingDataApp = createApp({
 	            const hasNewValue=isNullSelection || Boolean(value);
 	            if(hasNewValue){
 	                field.value=value;
+	                if(field.name==='户型')fact.layout=value;
 	                field.status='人工纠偏';
 	                field.sourceType='人工纠偏';
 	                field.strategyId=strategyId;
 	                field.strategyVersion=strategyVersion;
-	                field.updatedAt='2026-07-13 10:20';
-	                field.override={oldValue,oldStatus,oldMethod,oldSourceType,strategyId,strategyVersion,reason:note,evidence:note,time:'2026-07-13 10:20',operator:'城市运营'};
+	                field.updatedAt=correctionTime;
+	                field.override={oldValue,oldStatus,oldMethod,oldSourceType,strategyId,strategyVersion,reason:note,evidence:note,time:correctionTime,operator:'城市运营'};
 	                field.evidence=[...(field.evidence||[]),{type:'纠偏记录',value:this.formatFactValue(value),state:'人工纠偏',meta:`原状态：${oldStatus}；说明：${note}`}];
 	                fact.issueStatus='人工纠偏';
-	                fact.updatedAt='2026-07-13 10:20';
+	                fact.updatedAt=correctionTime;
+	                if(field.name==='户型'){
+	                    const current=this.standardFacts.find(item=>item.id===fact.id);
+	                    if(current){
+	                        current.layout=value;current.issueStatus=fact.issueStatus;current.updatedAt=correctionTime;
+	                        const currentField=current.fields.find(item=>item.name==='户型');
+	                        if(currentField)Object.assign(currentField,JSON.parse(JSON.stringify(field)));
+	                    }
+	                }
 	            }
 	            const displayValue=this.formatFactValue(value);
 	            this.qualityRecords.unshift({id:`QIR-${Date.now()}`,recordType:hasNewValue?'字段纠偏':'问题与期望',strategyId,strategyVersion,object:fact.title,objectId:fact.id,subject:field.name,original:`${this.formatFactValue(oldValue)}（${oldStatus}）`,issueExpectation:hasNewValue?`问题：${note}。期望：当前值调整为${displayValue}。`:note});
-	            this.accessAuditData.unshift({id:Date.now(),time:'2026-07-13 10:20',operator:'城市运营',module:'房源',target:fact.id,action:hasNewValue?'字段纠偏':'问题与期望'});
+	            this.accessAuditData.unshift({id:Date.now(),time:correctionTime,operator:'城市运营',module:'房源',target:fact.id,action:hasNewValue?'字段纠偏':'问题与期望'});
 	            this.closeFactCorrection();
 	            this.toast(hasNewValue?'纠偏已保存，当前数据已覆盖为人工纠偏':'问题与期望已提交，当前数据保持不变并已生成质量问题')
 	        },

@@ -2517,14 +2517,14 @@
                                 </div>
                             </div>
                         </div>
-                        <button @click="closeAutoReviewEvidence" aria-label="关闭智能审核依据" class="h-9 px-3 rounded-md text-sm text-slate-500 hover:bg-slate-100 hover:text-slate-700">关闭</button>
+                        <button ref="autoReviewCloseButton" @click="closeAutoReviewEvidence" aria-label="关闭智能审核依据" class="h-9 px-3 rounded-md text-sm text-slate-500 hover:bg-slate-100 hover:text-slate-700">关闭</button>
                     </div>
                 </header>
                 <div class="px-6 py-5 overflow-y-auto space-y-5">
                     <div class="rounded-lg border p-4" :class="activeAutoReview.decision==='需人工处理' ? 'border-amber-200 bg-amber-50' : 'border-emerald-200 bg-emerald-50'">
                         <div class="flex items-center gap-2"><span class="text-sm font-semibold text-slate-900">智能审核结论</span><status-badge :text="activeAutoReview.decision"></status-badge></div>
                     </div>
-                    <section v-if="passedAutoReviewChecks.length || externalAutoReviewChecks.length || failedAutoReviewChecks.length">
+                    <section v-if="passedAutoReviewChecks.length || externalAutoReviewChecks.length || s8AutoReviewChecks.length || failedAutoReviewChecks.length">
                         <div class="flex items-center justify-between gap-3"><h4 class="text-sm font-semibold text-slate-900">场景核验</h4><span v-if="autoReviewCandidateItems.length>1 && activeAutoReviewCandidate" class="text-xs text-slate-500">当前：{{ activeAutoReviewCandidate.title }}</span></div>
                         <div v-if="passedAutoReviewChecks.length" class="mt-2 overflow-hidden rounded-lg border border-emerald-200 bg-emerald-50/40">
                             <div class="flex min-h-[44px] items-center px-4 py-2.5">
@@ -2589,6 +2589,25 @@
                                 </div>
                             </div>
                         </div>
+                        <section v-for="item in s8AutoReviewChecks" :key="item.sceneCode" data-s8-evidence class="mt-3 overflow-hidden rounded-xl border border-indigo-200 bg-white">
+                            <div class="flex items-center gap-2 border-b border-indigo-100 bg-indigo-50/60 px-4 py-3"><span class="rounded bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700">S8</span><h4 class="text-sm font-semibold text-slate-900">联网核验</h4></div>
+                            <div class="space-y-4 p-4">
+                                <p v-if="activeAutoReview.prototypeExample" class="rounded-md bg-slate-100 px-3 py-2 text-xs leading-5 text-slate-600">交互示例：本任务的小区关系、来源及摘录为模拟数据，链接打开示例凭证页。</p>
+                                <div class="flex items-start justify-between gap-4"><div class="min-w-0"><div class="text-xs text-slate-500">对应候选</div><div class="mt-1 break-words text-sm font-semibold text-slate-900">{{activeAutoReviewCandidate?.title}}</div></div><span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium" :class="autoReviewCandidateResultClass(activeAutoReviewCandidate?.result)">{{activeAutoReviewCandidate?.result}}</span></div>
+                                <p v-if="item.state!=='未继续核验' && autoReviewSceneEvidence(item).length" class="text-sm leading-6 text-slate-700">{{item.value || activeAutoReviewCandidate?.reason}}</p>
+                                <div v-if="item.state==='未继续核验'" class="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm leading-6 text-slate-600">未继续核验：{{activeAutoReviewCandidate?.executionNote || item.value}}</div>
+                                <template v-else>
+                                    <article v-for="(evidence,index) in autoReviewSceneEvidence(item)" :key="index" data-s8-card class="rounded-lg border border-slate-200 bg-slate-50/60 p-4">
+                                        <div class="flex flex-wrap items-center justify-between gap-2"><h5 class="text-sm font-semibold text-slate-900">{{evidence.source}}</h5><span class="rounded border border-slate-200 bg-white px-2 py-0.5 text-xs text-slate-600">{{evidence.evidenceType}}</span></div>
+                                        <div v-if="evidence.pageTitle" class="mt-2 text-xs leading-5 text-slate-500">{{evidence.pageTitle}}</div>
+                                        <div class="mt-3 text-xs font-medium text-slate-500">证据摘录</div><blockquote class="mt-1 whitespace-pre-wrap break-words border-l-2 border-indigo-200 pl-3 text-sm leading-6 text-slate-800">{{evidence.excerpt}}</blockquote>
+                                        <div class="mt-3 text-xs font-medium text-slate-500">{{activeAutoReviewCandidate?.result==='需人工核对' ? '不足原因' : '证明的关系'}}</div><p class="mt-1 text-sm leading-6 text-slate-700">{{evidence.relationship}}</p>
+                                        <a v-if="evidence.url" :href="evidence.url" target="_blank" rel="noopener noreferrer" class="mt-3 block rounded-md border border-blue-200 bg-white px-3 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"><span class="flex justify-between gap-3"><span>{{evidence.example ? '查看原始页面（示例）' : '查看原始页面'}}</span><span aria-hidden="true">↗</span></span><span class="mt-1 block break-all text-xs font-normal text-slate-500">{{evidence.example ? 'S8联网核验证据示例.html#'+evidence.url.split('#')[1] : evidence.url}}</span></a>
+                                    </article>
+                                    <div v-if="!autoReviewSceneEvidence(item).length" data-s8-empty class="rounded-lg border border-amber-200 bg-amber-50 p-4"><div class="text-sm font-semibold text-amber-900">未取得可用证据</div><p class="mt-1 text-sm leading-6 text-amber-800">{{item.noEvidenceReason || activeAutoReviewCandidate?.reason || '未取得可归属合格来源且明确表达实体关系的原页或搜索结果摘要。'}}</p></div>
+                                </template>
+                            </div>
+                        </section>
                         <div v-if="failedAutoReviewChecks.length" class="mt-2 overflow-hidden rounded-lg border border-slate-200">
                             <button type="button" @click="autoReviewFailedExpanded=!autoReviewFailedExpanded" :aria-expanded="autoReviewFailedExpanded" aria-controls="failed-auto-review-scenes" class="flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-left hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500">
                                 <span class="text-sm font-semibold text-slate-800">{{ externalAutoReviewChecks.length ? '其他未通过场景' : '未通过场景' }} <span class="font-normal text-slate-500">{{ failedAutoReviewChecks.length }} 个</span></span>
@@ -3679,6 +3698,48 @@ const UNIQUE_HOUSING_RULE_SECTIONS = [
     ]
   }
 ];
+
+// S8 interaction fixtures. Relationships below are simulated, not facts about real communities.
+function buildS8DemoTasks(){
+    const exampleUrl=key=>new URL('S8联网核验证据示例.html#'+key,location.href).href;
+    const evidence=(key,type,source,title,excerpt,relationship)=>({sceneCode:'S8',evidenceType:type,source,pageTitle:title,excerpt,relationship,url:exampleUrl(key),example:true});
+    const candidate=(id,title,result,reason,external=[])=>({id,title,result,reason,checks:[{sceneCode:'S8',label:'联网核验',state:result==='同一小区'?'符合':result==='非同一小区'?'不符合':'需人工核对',value:reason,noEvidenceReason:external.length?'':reason}],external});
+    const task=(id,name,decision,reviews,summary)=>{
+        const same=reviews.find(item=>item.result==='同一小区');
+        const done=decision!=='需人工处理';
+        const fields=title=>[{label:'小区名称',value:title},{label:'行政区',value:'秦淮区'},{label:'板块',value:'新街口'},{label:'地址',value:'示例路100号'},{label:'物业类型',value:'住宅'}];
+        return {id,title:name+'来源小区挂接审核',type:'来源小区挂接审核',object:'SRC-S8-'+id,masterIds:same?[same.id]:[],confidence:'中置信',processingType:done?decision:'审核后挂接',reviewReason:done?'智能审核已处理':'S8证据需人工核对',relation:decision==='自动挂接'?'已挂接':decision==='自动初始化'?'已初始化':'未挂接',status:done?'已处理':'待处理',processedAt:done?'2026-12-16 10:05':'',result:done?decision+(same?'至'+same.title:name):'',owner:done?'系统':'周清越',source:'365小区',sourceCommunity:name,currentMaster:decision==='自动挂接'?same.title:decision==='自动初始化'?name:'',candidateMaster:same?.title||reviews.find(item=>item.result==='需人工核对')?.title||reviews[0].title,impact:'来源小区1',reason:summary,summary:'S8 '+summary,remark:'交互示例，模拟数据。',candidateScope:'同城市有效候选',filterResult:'剩余候选合并执行一次联网核验',sourceUpdatedAt:'2026-12-16 10:00',createdAt:'2026-12-16 10:01',attachDecision:decision==='自动初始化'?'init':'current',autoReview:{decision,scene:'联网核验',sceneCode:'S8',ruleVersion:'SMART-REVIEW-V4.4',executedAt:'2026-12-16 10:05',prototypeExample:true,candidateReviews:reviews},sourceFields:fields(name),candidates:reviews.map((item,index)=>({id:item.id,title:item.title,recommended:item===same||(!same&&index===reviews.findIndex(row=>row.result==='需人工核对')),confidence:'中置信',meta:'秦淮区 / 新街口',summary:item.reason,conflict:item.result==='同一小区'?'':item.reason,sourceCount:1,fields:fields(item.title),evidences:[{label:'联网核验结论',value:item.result},{label:'判断依据',value:item.reason}]}))};
+    };
+    return [
+        task('TASK-C-S801','福鑫国际大厦','自动挂接',[
+            candidate('MC-S8-801','福鑫大厦','同一小区','搜索结果摘要明确全称与简称关系；原页暂时无法打开，摘要可归属合格来源且含义完整。',[
+                evidence('alias','搜索结果摘要','街道公开信息（模拟）','福鑫国际大厦名称说明（示例）','福鑫国际大厦，简称福鑫大厦，为同一建筑的全称和简称。','摘要明确同一层级建筑的全称/简称关系，无相反证据；原页打不开不单独影响判断。')
+            ]),
+            candidate('MC-S8-802','福鑫苑','非同一小区','原页明确“福鑫苑”与“福鑫国际大厦”为两个独立命名实体。',[
+                evidence('separate','原始页面','街道公开信息（模拟）','福鑫片区建筑实体说明（示例）','福鑫苑为住宅小区；福鑫国际大厦为另一独立命名的办公建筑，二者并非同一小区或建筑。','来源与候选为两个独立实体，可排除该候选；非仅依据名称或地址不同。')
+            ])
+        ],'搜索摘要确认同一候选，同时保留另一候选的非同一证据。'),
+        task('TASK-C-S802','金叶家园','需人工处理',[
+            candidate('MC-S8-811','金叶现代之窗','非同一小区','证据明确为独立命名的住宅小区与办公建筑，即使同门牌也不合并。',[
+                evidence('property','原始页面','物业官方说明（模拟）','金叶片区实体说明（示例）','金叶家园为住宅小区，金叶现代之窗为独立命名的办公建筑。二者共用门牌及物业服务，但分别管理，为两个独立实体。','明确独立实体关系；不是仅凭物业类型标签不同作出判断。')
+            ]),
+            candidate('MC-S8-812','金叶家园二期','需人工核对','目前仅证实总小区与分期的包含关系，无法确认指向同一具体分期。',[
+                evidence('phase','搜索结果摘要','街道公开信息（模拟）','金叶家园分期说明（示例）','金叶家园包含一期、二期，其中金叶家园二期为第二期住宅组团。','仅有总小区与分期包含关系，不能据此判为同一或独立实体。')
+            ]),
+            candidate('MC-S8-813','金叶苑','需人工核对','两份可归属来源的证据对实体关系描述相反，不能自动处理。',[
+                evidence('conflict-alias','原始页面','物业官方说明（模拟）','金叶苑历史名称说明（示例）','金叶家园原名金叶苑。','此页表达原名关系，但与另一份街道说明相冲突。'),
+                evidence('conflict-separate','搜索结果摘要','街道公开信息（模拟）','金叶苑实体说明（示例）','金叶苑与金叶家园为分别命名、独立管理的两个住宅小区。','此摘要表达独立实体关系，尚无法消除两份证据的矛盾。')
+            ]),
+            candidate('MC-S8-814','金叶公馆','需人工核对','仅取得名称相似的标题和含义不完整的摘要，未取得可用的实体关系证据。')
+        ],'已排除一个候选，其他候选存在分期关系、证据冲突或无可用证据，转人工。'),
+        task('TASK-C-S803','福园小区（高陵）','自动初始化',[
+            candidate('MC-S8-821','高陵颖园小区','非同一小区','合格来源明确来源与候选为两个独立小区，全部候选均已排除。',[
+                evidence('initialize','原始页面','街道公开信息（模拟）','福园及颖园小区说明（示例）','福园小区与颖园小区分别为独立命名、独立管理的两个住宅小区，互不属于对方的分期或组团。','明确两个独立实体关系，全部候选非同一，执行自动初始化。')
+            ])
+        ],'全部候选为非同一小区，自动初始化并保留排除依据。')
+    ];
+}
+
 const housingDataApp = createApp({
     components:{
         'layout-metrics':{props:['layout'],template:`<div data-layout-metrics class="mt-4 space-y-4"><section class="rounded-lg border border-slate-200 bg-slate-50/60 p-3"><h5 class="text-xs font-semibold text-slate-600">贝壳采集</h5><dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 text-sm"><div><dt class="text-xs leading-5 text-slate-500">贝壳户型建筑面积（㎡）</dt><dd class="mt-1 font-semibold text-slate-900">{{layout.area}}</dd></div><div><dt class="text-xs leading-5 text-slate-500">贝壳户型挂牌总价区间（万元）</dt><dd class="mt-1 font-semibold text-slate-900">{{layout.sourceTotalPriceRange}}</dd></div><div class="col-span-2"><dt class="text-xs text-slate-500">贝壳户型在售房源数（套）</dt><dd class="mt-1 font-semibold text-slate-900">{{layout.sourceOnSaleCount == null ? '-' : layout.sourceOnSaleCount}}</dd></div></dl><p class="mt-3 text-xs text-slate-500">采集时间：{{layout.sourceCollectedAt || '-'}}</p></section><section class="rounded-lg border border-blue-100 bg-blue-50/40 p-3"><h5 class="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-600">平台统计<span class="rounded bg-blue-100 px-2 py-0.5 font-medium text-blue-700">图片URL匹配样本</span></h5><p data-layout-scope class="mt-2 text-xs leading-5 text-slate-600">仅统计户型图URL匹配成功的上架贝壳房源，不代表该户型全部房源。</p><details data-layout-scope-detail class="mt-2 text-xs leading-5 text-slate-600"><summary class="w-fit cursor-pointer font-medium text-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">统计口径</summary><p class="mt-2">匹配依据为房源户型图与贝壳小区户型图的指纹（URL）一致，并通过面积等关联校验。图片URL不同的同户型房源可能未计入。</p></details><dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 text-sm"><div><dt class="text-xs leading-5 text-slate-500">平台在售房源数（套）</dt><dd class="mt-1 font-semibold text-slate-900">{{layout.onSaleCount}}</dd></div><div><dt class="text-xs leading-5 text-slate-500">平台在售房源面积区间（㎡）</dt><dd class="mt-1 font-semibold text-slate-900">{{layout.areaRange}}</dd></div><div class="col-span-2"><dt class="text-xs leading-5 text-slate-500">平台在售房源挂牌总价区间（万元）</dt><dd class="mt-1 font-semibold text-slate-900">{{layout.platformTotalPriceRange}}</dd></div></dl><p class="mt-3 text-xs text-slate-500">平台计算时间：{{layout.calculatedAt || '-'}}</p></section></div>`},
@@ -4076,6 +4137,7 @@ const housingDataApp = createApp({
                 { id:3, time:'2026-06-16 08:55:03', operator:'平台管理员', module:'来源管理', target:'365小区', action:'更新配置' }
             ],
             tasks:[
+                ...buildS8DemoTasks(),
                 {
                     id:'TASK-C-A100',title:'德基世贸壹号（住宅）来源小区挂接审核',type:'来源小区挂接审核',object:'SRC-C-365-88001',masterIds:['MC-NJ-10001'],confidence:'高置信',processingType:'自动挂接',reviewReason:'智能审核已处理',relation:'已挂接',status:'已处理',processedAt:'2026-06-22 10:26',result:'自动挂接至德基世贸壹号',owner:'系统',source:'365小区',automation:'智能审核命中 S1，提交挂接审核结果',sourceCommunity:'德基世贸壹号（住宅）',sourceUpdatedAt:'2026-06-22 10:20',currentMaster:'德基世贸壹号',candidateMaster:'德基世贸壹号',impact:'来源小区1',reason:'名称主体一致，来源名称仅多“住宅”；区属一致且无关键冲突。',summary:'智能审核已确认推荐候选并完成挂接。',remark:'系统自动处理。',candidateScope:'同城市有效主小区 6 个',filterResult:'通过：唯一推荐候选',ruleVersion:'SMART-REVIEW-V3.1',createdAt:'2026-06-22 10:20',
                     autoReview:{decision:'自动挂接',scene:'名称主体一致，仅相差“住宅”',sceneCode:'S1',ruleVersion:'SMART-REVIEW-V3.1',executedAt:'2026-06-22 10:26',checks:[{sceneCode:'S1',label:'名称主体一致，仅相差“住宅”',value:'来源名称比候选名称多“住宅”；区属均为玄武区；无关键冲突。',state:'符合'}],external:[]},
@@ -4083,7 +4145,7 @@ const housingDataApp = createApp({
                     candidates:[{id:'MC-NJ-10001',title:'德基世贸壹号',recommended:true,confidence:'高置信',meta:'玄武区 / 新街口',summary:'名称主体一致，系统推荐该主小区。',conflict:'',sourceCount:2,fields:[{label:'小区名称',value:'德基世贸壹号'},{label:'行政区',value:'玄武区'},{label:'经纬度',value:'118.7962, 32.0668'},{label:'物业类型',value:'住宅'}],evidences:[{label:'名称包含关系',value:'“德基世贸壹号（住宅）”包含“德基世贸壹号”'},{label:'行政区',value:'玄武区一致'},{label:'距离',value:'两点距离 32m'}]}]
                 },
                 {
-                    id:'TASK-C-A106',title:'虎踞北路4号小区来源小区挂接审核',type:'来源小区挂接审核',object:'SRC-C-365-90412',masterIds:['MC-NJ-12041'],confidence:'高置信',processingType:'自动挂接',reviewReason:'智能审核已处理',relation:'已挂接',status:'已处理',processedAt:'2026-08-10 16:42',result:'自动挂接至省化工小区',owner:'系统',source:'365小区',automation:'智能审核命中 S8，提交挂接审核结果',sourceCommunity:'虎踞北路4号小区',sourceUpdatedAt:'2026-08-10 16:35',currentMaster:'省化工小区',candidateMaster:'省化工小区',impact:'来源小区1',reason:'合格公开页面明确说明来源名称与候选名称为同一层级小区的正式名称与别名，非分期或组团归属关系。',summary:'系统完成一次联网核验，命中公开页面明确同一实体场景并自动挂接。',remark:'系统自动处理。',candidateScope:'同城市有效主小区 8 个',filterResult:'通过：合格来源明确同层级别名关系',ruleVersion:'SMART-REVIEW-V3.1',createdAt:'2026-08-10 16:36',
+                    id:'TASK-C-A106',title:'虎踞北路4号小区来源小区挂接审核',type:'来源小区挂接审核',object:'SRC-C-365-90412',masterIds:['MC-NJ-12041'],confidence:'高置信',processingType:'自动挂接',reviewReason:'智能审核已处理',relation:'已挂接',status:'已处理',processedAt:'2026-08-10 16:42',result:'自动挂接至省化工小区',owner:'系统',source:'365小区',automation:'智能审核命中 S8，提交挂接审核结果',sourceCommunity:'虎踞北路4号小区',sourceUpdatedAt:'2026-08-10 16:35',currentMaster:'省化工小区',candidateMaster:'省化工小区',impact:'来源小区1',reason:'合格公开页面明确说明来源名称与候选名称为同一层级小区的正式名称与别名，非分期或组团归属关系。',summary:'S8 原始页面证据：同层级别名关系，自动挂接。',remark:'系统自动处理。',candidateScope:'同城市有效主小区 8 个',filterResult:'通过：合格来源明确同层级别名关系',ruleVersion:'SMART-REVIEW-V3.1',createdAt:'2026-08-10 16:36',
                     autoReview:{decision:'自动挂接',scene:'公开页面明确同一实体',sceneCode:'S8',ruleVersion:'SMART-REVIEW-V3.1',executedAt:'2026-08-10 16:42',checks:[
                         {sceneCode:'S1',label:'名称仅相差“住宅”',value:'',state:'不符合'},
                         {sceneCode:'S2',label:'去除地理词后名称一致',value:'',state:'不符合'},
@@ -4094,7 +4156,7 @@ const housingDataApp = createApp({
                         {sceneCode:'S7',label:'贝壳地图名称与来源一致',value:'',state:'不符合'},
                         {sceneCode:'S8',label:'公开页面明确同一实体',value:'合格来源明确说明“虎踞北路4号小区”又名“省化工小区”；两者为同层级小区名称，不是总小区与分期、组团的归属关系。',state:'符合'}
                     ],external:[{
-                        sceneCode:'S8',source:'中共江苏省委新闻网',result:'符合',summary:'页面明确说明“虎踞北路4号小区”又名“省化工小区”，审核结论：同一小区，非分期或组团归属关系。',url:'https://www.zgjssw.gov.cn/shixianchuanzhen/nanjing/202206/t20220601_7565214.shtml',linkLabel:'打开链接 ↗'
+                        sceneCode:'S8',source:'中共江苏省委新闻网',evidenceType:'原始页面',pageTitle:'历经八年 南京首个产权人自筹资金危房翻建项目交付',excerpt:'虎踞北路4号小区又名“省化工小区”，原本是江苏省化工研究所的职工家属区。',relationship:'原页明确给出两个名称的别名关系，均指向同一层级的小区。',result:'符合',url:'https://www.zgjssw.gov.cn/shixianchuanzhen/nanjing/202206/t20220601_7565214.shtml',linkLabel:'打开链接 ↗'
                     }]},
                     sourceFields:[{label:'小区名称',value:'虎踞北路4号小区'},{label:'别名',value:'虎踞北路4号院'},{label:'地址',value:'虎踞北路4号'},{label:'行政区',value:'鼓楼区'},{label:'板块',value:'虎踞北路'},{label:'物业类型',value:'住宅'}],
                     candidates:[{id:'MC-NJ-12041',title:'省化工小区',recommended:true,confidence:'高置信',meta:'鼓楼区 / 虎踞北路',summary:'合格公开页面明确给出同层级小区的别名关系。',conflict:'',sourceCount:1,fields:[{label:'小区名称',value:'省化工小区'},{label:'别名',value:'虎踞北路4号小区'},{label:'地址',value:'虎踞北路4号'},{label:'行政区',value:'鼓楼区'},{label:'板块',value:'虎踞北路'},{label:'物业类型',value:'住宅'}],evidences:[{label:'公开页面关系',value:'合格来源明确说明两个名称为同一层级小区的正式名称与别名，非分期或组团归属关系'}]}]
@@ -5209,13 +5271,16 @@ const housingDataApp = createApp({
             return [...checks].sort((a,b)=>Number(a.sceneCode?.slice(1) || 99)-Number(b.sceneCode?.slice(1) || 99));
         },
         passedAutoReviewChecks(){
-            return this.activeAutoReviewChecks.filter(item=>item.state==='符合')
+            return this.activeAutoReviewChecks.filter(item=>item.state==='符合' && item.sceneCode!=='S8')
         },
         externalAutoReviewChecks(){
             return this.activeAutoReviewChecks.filter(item=>item.state!=='符合' && ['S5','S7'].includes(item.sceneCode) && this.autoReviewSceneEvidence(item).length)
         },
+        s8AutoReviewChecks(){
+            return this.activeAutoReviewChecks.filter(item=>item.sceneCode==='S8');
+        },
         failedAutoReviewChecks(){
-            return this.activeAutoReviewChecks.filter(item=>item.state==='不符合' && !(['S5','S7'].includes(item.sceneCode) && this.autoReviewSceneEvidence(item).length))
+            return this.activeAutoReviewChecks.filter(item=>item.state==='不符合' && item.sceneCode!=='S8' && !(['S5','S7'].includes(item.sceneCode) && this.autoReviewSceneEvidence(item).length))
         },
         activeComparisonTarget(){
             if(this.activeItem?.attachDecision==='init'){
@@ -5780,7 +5845,11 @@ const housingDataApp = createApp({
                 this.accessGovernanceDialog={...item}
             },
             handleGlobalKeydown(event){
-                if(event.key==='Escape' && this.accessGovernanceDialog) this.accessGovernanceDialog=null
+                if(event.key!=='Escape') return;
+                if(this.autoReviewScreenshot){this.closeAutoReviewScreenshot();event.preventDefault();return}
+                if(this.autoReviewCandidateMenuOpen){this.autoReviewCandidateMenuOpen=false;event.preventDefault();return}
+                if(this.autoReviewEvidenceOpen){this.closeAutoReviewEvidence();event.preventDefault();return}
+                if(this.accessGovernanceDialog) this.accessGovernanceDialog=null
             },
             masterCommunityLocation(item,key){
                 const master=this.communities.find(community=>community.id===item?.masterCommunityId);
@@ -6817,13 +6886,13 @@ const housingDataApp = createApp({
             return {...evidence,top3,selectionReason:evidence.result==='符合' ? '采用名称、对象类型和定位均一致的小区结果；其他结果因层级或名称不符排除。' : '模型仅在 Top3 内选择可用小区结果；当前仍有候选竞争或名称关系不明确，因此不自动处理。'};
         },
         autoReviewSceneEvidence(item){
-            if(item.sceneCode==='S8' && item.state!=='符合') return [];
             const source=this.activeAutoReviewCandidate?.external || this.activeAutoReview.external || [];
             const selected=this.activeAutoReviewCandidate;
             return source.filter(evidence=>{
                 if(evidence.sceneCode!==item.sceneCode) return false;
                 if(this.autoReviewCandidateItems.length<=1 || !selected) return true;
                 if(evidence.candidateId) return evidence.candidateId===selected.id;
+                if(selected.external) return true;
                 return String(evidence.query || '').includes(selected.title);
             }).map(evidence=>this.decorateAutoReviewEvidence(evidence))
         },
@@ -6831,11 +6900,14 @@ const housingDataApp = createApp({
         openAutoReviewEvidence(){
             this.autoReviewFailedExpanded=false;
             this.autoReviewCandidateMenuOpen=false;
-            const preferred=this.autoReviewCandidateItems.find(item=>item.result==='同一小区') || this.autoReviewCandidateItems.find(item=>item.result==='需人工核对') || this.autoReviewCandidateItems[0];
+            this._autoReviewTrigger=document.activeElement;
+            const priority=this.activeAutoReview.decision==='需人工处理' ? ['需人工核对','同一小区'] : ['同一小区','需人工核对'];
+            const preferred=this.autoReviewCandidateItems.find(item=>item.result===priority[0]) || this.autoReviewCandidateItems.find(item=>item.result===priority[1]) || this.autoReviewCandidateItems[0];
             this.autoReviewCandidateId=preferred?.id || '';
             this.autoReviewEvidenceOpen=true;
+            this.$nextTick(()=>this.$refs.autoReviewCloseButton?.focus());
         },
-        closeAutoReviewEvidence(){this.autoReviewEvidenceOpen=false;this.autoReviewCandidateId='';this.autoReviewCandidateMenuOpen=false;this.autoReviewFailedExpanded=false;this.autoReviewScreenshot=null},
+        closeAutoReviewEvidence(){this.autoReviewEvidenceOpen=false;this.autoReviewCandidateId='';this.autoReviewCandidateMenuOpen=false;this.autoReviewFailedExpanded=false;this.autoReviewScreenshot=null;this._autoReviewTrigger?.focus?.()},
         openAutoReviewScreenshot(item){this.autoReviewScreenshot=item},
         closeAutoReviewScreenshot(){this.autoReviewScreenshot=null},
         startAdjustCommunityTarget(){
@@ -7378,6 +7450,7 @@ const housingDataApp = createApp({
         this.housingSync(window.HousingDemo.get());
         this.housingUnsubscribe=window.HousingDemo.subscribe(state=>this.housingSync(state));
         if(location.hash==='#b-housing'||location.hash==='#housing-uploads'){this.currentCity='西安市';this.goMenu(location.hash==='#housing-uploads'?'housingUploads':'standardFacts');}
+        if(location.hash==='#s8'){this.goMenu('tasks');this.taskObjectKeyword='S8';}
         this.applyAccessRuleTypeConfig();
         document.addEventListener('keydown',this.handleGlobalKeydown);
         this.$nextTick(()=>this.renderAccessOverviewChart());

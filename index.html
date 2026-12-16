@@ -2520,18 +2520,25 @@
                         <button ref="autoReviewCloseButton" @click="closeAutoReviewEvidence" aria-label="关闭智能审核依据" class="h-9 px-3 rounded-md text-sm text-slate-500 hover:bg-slate-100 hover:text-slate-700">关闭</button>
                     </div>
                 </header>
-                <div class="px-6 py-5 overflow-y-auto space-y-5">
+                <div ref="autoReviewEvidenceBody" class="px-6 py-5 overflow-y-auto space-y-5">
                     <div class="rounded-lg border p-4" :class="activeAutoReview.decision==='需人工处理' ? 'border-amber-200 bg-amber-50' : 'border-emerald-200 bg-emerald-50'">
                         <div class="flex items-center gap-2"><span class="text-sm font-semibold text-slate-900">智能审核结论</span><status-badge :text="activeAutoReview.decision"></status-badge></div>
                     </div>
-                    <section v-if="passedAutoReviewChecks.length || externalAutoReviewChecks.length || s8AutoReviewChecks.length || failedAutoReviewChecks.length">
+                    <p v-if="activeAutoReview.prototypeExample" class="rounded-md bg-slate-100 px-3 py-2 text-xs leading-5 text-slate-600">交互示例：本任务的小区关系、来源及摘录为模拟数据，链接打开示例凭证页。</p>
+                    <section v-if="passedAutoReviewChecks.length || externalAutoReviewChecks.length || s8AutoReviewChecks.length || failedAutoReviewChecks.length || activeAutoReviewCandidate?.executionNote">
                         <div class="flex items-center justify-between gap-3"><h4 class="text-sm font-semibold text-slate-900">场景核验</h4><span v-if="autoReviewCandidateItems.length>1 && activeAutoReviewCandidate" class="text-xs text-slate-500">当前：{{ activeAutoReviewCandidate.title }}</span></div>
+                        <div v-if="activeAutoReviewChecks.length" data-scene-status-list class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                            <button v-for="item in activeAutoReviewChecks" :key="item.sceneCode || item.label" type="button" :data-scene-status="item.sceneCode" @click="revealAutoReviewScene(item)" class="flex min-h-[44px] items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2 text-left hover:border-blue-300 hover:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+                                <span class="flex min-w-0 items-start gap-2"><span class="mt-0.5 shrink-0 text-xs font-semibold text-slate-500">{{item.sceneCode}}</span><span class="text-xs leading-5 text-slate-700">{{businessAutoReviewLabel(item.label)}}<span v-if="item.scope==='任务级'" class="ml-1 text-slate-400">（任务级）</span></span></span><status-badge :text="item.state" class="shrink-0"></status-badge>
+                            </button>
+                        </div>
+                        <p v-if="activeAutoReviewCandidate?.executionNote" class="mt-2 text-xs leading-5 text-slate-500">未继续核验：{{activeAutoReviewCandidate.executionNote}}</p>
                         <div v-if="passedAutoReviewChecks.length" class="mt-2 overflow-hidden rounded-lg border border-emerald-200 bg-emerald-50/40">
                             <div class="flex min-h-[44px] items-center px-4 py-2.5">
                                 <span class="text-sm font-semibold text-slate-800">通过场景 <span class="font-normal text-slate-500">{{ passedAutoReviewChecks.length }} 个</span></span>
                             </div>
                             <div class="border-t border-emerald-100 bg-white">
-                                <div v-for="item in passedAutoReviewChecks" :key="item.label" class="border-b border-slate-100 px-4 py-3 last:border-b-0">
+                                <div v-for="item in passedAutoReviewChecks" :key="item.label" :data-audit-scene="item.sceneCode" class="border-b border-slate-100 px-4 py-3 last:border-b-0">
                                     <div class="flex items-start justify-between gap-4">
                                       <div>
                                         <div class="text-sm font-medium text-slate-800">{{ businessAutoReviewLabel(item.label) }}</div>
@@ -2564,7 +2571,7 @@
                                 <span class="text-sm font-semibold text-slate-800">地图核验场景 <span class="font-normal text-slate-500">{{ externalAutoReviewChecks.length }} 个</span></span>
                             </div>
                             <div class="border-t border-blue-100 bg-white">
-                                <div v-for="item in externalAutoReviewChecks" :key="item.label" class="border-b border-slate-100 px-4 py-3 last:border-b-0">
+                                <div v-for="item in externalAutoReviewChecks" :key="item.label" :data-audit-scene="item.sceneCode" class="border-b border-slate-100 px-4 py-3 last:border-b-0">
                                     <div class="flex items-start justify-between gap-4">
                                         <div><div class="text-sm font-medium text-slate-800">{{ businessAutoReviewLabel(item.label) }}</div><div v-if="item.value" class="mt-1 text-sm leading-6 text-slate-600">{{ item.value }}</div></div>
                                         <status-badge :text="item.state"></status-badge>
@@ -2589,10 +2596,9 @@
                                 </div>
                             </div>
                         </div>
-                        <section v-for="item in s8AutoReviewChecks" :key="item.sceneCode" data-s8-evidence class="mt-3 overflow-hidden rounded-xl border border-indigo-200 bg-white">
+                        <section v-for="item in s8AutoReviewChecks" :key="item.sceneCode" :data-audit-scene="item.sceneCode" data-s8-evidence class="mt-3 overflow-hidden rounded-xl border border-indigo-200 bg-white">
                             <div class="flex items-center gap-2 border-b border-indigo-100 bg-indigo-50/60 px-4 py-3"><span class="rounded bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700">S8</span><h4 class="text-sm font-semibold text-slate-900">联网核验</h4></div>
                             <div class="space-y-4 p-4">
-                                <p v-if="activeAutoReview.prototypeExample" class="rounded-md bg-slate-100 px-3 py-2 text-xs leading-5 text-slate-600">交互示例：本任务的小区关系、来源及摘录为模拟数据，链接打开示例凭证页。</p>
                                 <div class="flex items-start justify-between gap-4"><div class="min-w-0"><div class="text-xs text-slate-500">对应候选</div><div class="mt-1 break-words text-sm font-semibold text-slate-900">{{activeAutoReviewCandidate?.title}}</div></div><span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium" :class="autoReviewCandidateResultClass(activeAutoReviewCandidate?.result)">{{activeAutoReviewCandidate?.result}}</span></div>
                                 <p v-if="item.state!=='未继续核验' && autoReviewSceneEvidence(item).length" class="text-sm leading-6 text-slate-700">{{item.value || activeAutoReviewCandidate?.reason}}</p>
                                 <div v-if="item.state==='未继续核验'" class="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm leading-6 text-slate-600">未继续核验：{{activeAutoReviewCandidate?.executionNote || item.value}}</div>
@@ -2612,12 +2618,12 @@
                             <button type="button" @click="autoReviewFailedExpanded=!autoReviewFailedExpanded" :aria-expanded="autoReviewFailedExpanded" aria-controls="failed-auto-review-scenes" class="flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-left hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500">
                                 <span class="text-sm font-semibold text-slate-800">{{ externalAutoReviewChecks.length ? '其他未通过场景' : '未通过场景' }} <span class="font-normal text-slate-500">{{ failedAutoReviewChecks.length }} 个</span></span>
                                 <span class="flex items-center gap-1.5 text-sm font-medium text-blue-700">
-                                    {{ autoReviewFailedExpanded ? '收起' : '展开查看' }}
+                                    {{ autoReviewFailedExpanded ? '收起依据' : '展开依据' }}
                                     <svg class="h-4 w-4 transition-transform duration-200" :class="autoReviewFailedExpanded ? 'rotate-180' : ''" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                 </span>
                             </button>
                             <div v-show="autoReviewFailedExpanded" id="failed-auto-review-scenes" class="border-t border-slate-200 bg-white">
-                                <div v-for="item in failedAutoReviewChecks" :key="item.label" class="border-b border-slate-100 px-4 py-3 last:border-b-0">
+                                <div v-for="item in failedAutoReviewChecks" :key="item.label" :data-audit-scene="item.sceneCode" class="border-b border-slate-100 px-4 py-3 last:border-b-0">
                                     <div class="flex items-start justify-between gap-4">
                                       <div>
                                         <div class="text-sm font-medium text-slate-800">{{ businessAutoReviewLabel(item.label) }}</div>
@@ -3707,8 +3713,25 @@ function buildS8DemoTasks(){
     const task=(id,name,decision,reviews,summary)=>{
         const same=reviews.find(item=>item.result==='同一小区');
         const done=decision!=='需人工处理';
+        const plain=title=>title.replace(/[（）()]/g,'').replace(/高陵|小区/g,'');
+        const removed=title=>['高陵','小区'].filter(word=>title.includes(word)).join('、') || '无';
+        reviews.forEach(review=>{
+            const prior=[
+                ['S1','名称主体一致，仅相差“住宅”',`来源“${name}”与候选“${review.title}”的名称差异不只为“住宅”。`],
+                ['S2','去除限定信息后名称一致',`来源原名：${name}；候选原名：${review.title}。临时比较值：${plain(name)} / ${plain(review.title)}；实际去除：来源（${removed(name)}）、候选（${removed(review.title)}）。处理后名称仍不一致。`],
+                ['S3','名称仅存在单字符增删','未满足唯一候选、单字符增删及共同主体长度等完整条件；分期和业态差异不能按此规则处理。'],
+                ['S4','名称主体一致，差异词为其他业态','名称未形成主体相同且仅相差独立业态词的关系，不能按此场景直接排除。'],
+                ['S5','高德反查一致','已执行高德反查，未取得可确认与来源同名或为同层级别名的小区结果，未形成同一小区证据。'],
+                ['S7','贝壳地图验证一致','已执行贝壳地图核验，未取得可用小区标注凭证，未形成同一小区证据。']
+            ].map(([sceneCode,label,value])=>({sceneCode,label,value,state:'不符合',executed:true}));
+            review.checks=[...prior,...review.checks];
+        });
+        const taskChecks=decision==='自动挂接'?[]:[
+            {sceneCode:'S9',label:'分期方向初始化',scope:'任务级',executed:true,state:'不符合',value:'来源不是由唯一总小区名称加明确分期、组团或方位词组成，未满足定向初始化条件。'},
+            {sceneCode:'S10',label:'来源名称与全部候选无关联',scope:'任务级',executed:true,state:'不符合',value:decision==='需人工处理'?'来源与部分候选仍有名称或层级关联，并存在未决或冲突候选，未满足全候选无关联条件。':'名称仍有相似部分，未按无关联规则排除；最终初始化依据为 S8 已明确全部候选非同一，且满足既有初始化必要条件。'}
+        ];
         const fields=title=>[{label:'小区名称',value:title},{label:'行政区',value:'秦淮区'},{label:'板块',value:'新街口'},{label:'地址',value:'示例路100号'},{label:'物业类型',value:'住宅'}];
-        return {id,title:name+'来源小区挂接审核',type:'来源小区挂接审核',object:'SRC-S8-'+id,masterIds:same?[same.id]:[],confidence:'中置信',processingType:done?decision:'审核后挂接',reviewReason:done?'智能审核已处理':'S8证据需人工核对',relation:decision==='自动挂接'?'已挂接':decision==='自动初始化'?'已初始化':'未挂接',status:done?'已处理':'待处理',processedAt:done?'2026-12-16 10:05':'',result:done?decision+(same?'至'+same.title:name):'',owner:done?'系统':'周清越',source:'365小区',sourceCommunity:name,currentMaster:decision==='自动挂接'?same.title:decision==='自动初始化'?name:'',candidateMaster:same?.title||reviews.find(item=>item.result==='需人工核对')?.title||reviews[0].title,impact:'来源小区1',reason:summary,summary:'S8 '+summary,remark:'交互示例，模拟数据。',candidateScope:'同城市有效候选',filterResult:'剩余候选合并执行一次联网核验',sourceUpdatedAt:'2026-12-16 10:00',createdAt:'2026-12-16 10:01',attachDecision:decision==='自动初始化'?'init':'current',autoReview:{decision,scene:'联网核验',sceneCode:'S8',ruleVersion:'SMART-REVIEW-V4.4',executedAt:'2026-12-16 10:05',prototypeExample:true,candidateReviews:reviews},sourceFields:fields(name),candidates:reviews.map((item,index)=>({id:item.id,title:item.title,recommended:item===same||(!same&&index===reviews.findIndex(row=>row.result==='需人工核对')),confidence:'中置信',meta:'秦淮区 / 新街口',summary:item.reason,conflict:item.result==='同一小区'?'':item.reason,sourceCount:1,fields:fields(item.title),evidences:[{label:'联网核验结论',value:item.result},{label:'判断依据',value:item.reason}]}))};
+        return {id,title:name+'来源小区挂接审核',type:'来源小区挂接审核',object:'SRC-S8-'+id,masterIds:same?[same.id]:[],confidence:'中置信',processingType:done?decision:'审核后挂接',reviewReason:done?'智能审核已处理':'S8证据需人工核对',relation:decision==='自动挂接'?'已挂接':decision==='自动初始化'?'已初始化':'未挂接',status:done?'已处理':'待处理',processedAt:done?'2026-12-16 10:05':'',result:done?decision+(same?'至'+same.title:name):'',owner:done?'系统':'周清越',source:'365小区',sourceCommunity:name,currentMaster:decision==='自动挂接'?same.title:decision==='自动初始化'?name:'',candidateMaster:same?.title||reviews.find(item=>item.result==='需人工核对')?.title||reviews[0].title,impact:'来源小区1',reason:summary,summary:'S8 '+summary,remark:'交互示例，模拟数据。',candidateScope:'同城市有效候选',filterResult:'剩余候选合并执行一次联网核验',sourceUpdatedAt:'2026-12-16 10:00',createdAt:'2026-12-16 10:01',attachDecision:decision==='自动初始化'?'init':'current',autoReview:{decision,scene:'联网核验',sceneCode:'S8',ruleVersion:'SMART-REVIEW-V4.4',executedAt:'2026-12-16 10:05',prototypeExample:true,candidateReviews:reviews,taskChecks},sourceFields:fields(name),candidates:reviews.map((item,index)=>({id:item.id,title:item.title,recommended:item===same||(!same&&index===reviews.findIndex(row=>row.result==='需人工核对')),confidence:'中置信',meta:'秦淮区 / 新街口',summary:item.reason,conflict:item.result==='同一小区'?'':item.reason,sourceCount:1,fields:fields(item.title),evidences:[{label:'联网核验结论',value:item.result},{label:'判断依据',value:item.reason}]}))};
     };
     return [
         task('TASK-C-S801','福鑫国际大厦','自动挂接',[
@@ -5267,20 +5290,20 @@ const housingDataApp = createApp({
             return this.autoReviewCandidateItems.filter(item=>!visibleIds.has(item.id));
         },
         activeAutoReviewChecks(){
-            const checks=this.activeAutoReviewCandidate?.checks || this.activeAutoReview.checks || [];
+            const checks=[...(this.activeAutoReviewCandidate?.checks || this.activeAutoReview.checks || []),...(this.activeAutoReview.taskChecks || [])].filter(item=>item.executed!==false && !['未执行','未继续核验'].includes(item.state));
             return [...checks].sort((a,b)=>Number(a.sceneCode?.slice(1) || 99)-Number(b.sceneCode?.slice(1) || 99));
         },
         passedAutoReviewChecks(){
             return this.activeAutoReviewChecks.filter(item=>item.state==='符合' && item.sceneCode!=='S8')
         },
         externalAutoReviewChecks(){
-            return this.activeAutoReviewChecks.filter(item=>item.state!=='符合' && ['S5','S7'].includes(item.sceneCode) && this.autoReviewSceneEvidence(item).length)
+            return this.activeAutoReviewChecks.filter(item=>item.state!=='符合' && ['S5','S7'].includes(item.sceneCode))
         },
         s8AutoReviewChecks(){
             return this.activeAutoReviewChecks.filter(item=>item.sceneCode==='S8');
         },
         failedAutoReviewChecks(){
-            return this.activeAutoReviewChecks.filter(item=>item.state==='不符合' && item.sceneCode!=='S8' && !(['S5','S7'].includes(item.sceneCode) && this.autoReviewSceneEvidence(item).length))
+            return this.activeAutoReviewChecks.filter(item=>item.state==='不符合' && !['S5','S7','S8'].includes(item.sceneCode))
         },
         activeComparisonTarget(){
             if(this.activeItem?.attachDecision==='init'){
@@ -6884,6 +6907,14 @@ const housingDataApp = createApp({
             const top3=top3Samples[evidence.communityName];
             if(!top3) return evidence;
             return {...evidence,top3,selectionReason:evidence.result==='符合' ? '采用名称、对象类型和定位均一致的小区结果；其他结果因层级或名称不符排除。' : '模型仅在 Top3 内选择可用小区结果；当前仍有候选竞争或名称关系不明确，因此不自动处理。'};
+        },
+        revealAutoReviewScene(item){
+            if(this.failedAutoReviewChecks.some(check=>check.sceneCode===item.sceneCode)) this.autoReviewFailedExpanded=true;
+            this.$nextTick(()=>{
+                const body=this.$refs.autoReviewEvidenceBody;
+                const target=[...(body?.querySelectorAll('[data-audit-scene]') || [])].find(element=>element.dataset.auditScene===item.sceneCode);
+                if(target) body.scrollBy({top:target.getBoundingClientRect().top-body.getBoundingClientRect().top-12,behavior:'smooth'});
+            });
         },
         autoReviewSceneEvidence(item){
             const source=this.activeAutoReviewCandidate?.external || this.activeAutoReview.external || [];
